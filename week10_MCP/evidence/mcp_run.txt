@@ -1,0 +1,9 @@
+工具列表: ['hsk_level', 'list_by_level', 'count_by_level']
+hsk_level {"word": "把"} => 把 -> 3 级
+list_by_level {"level": "1"} => 该等级暂无词汇
+list_by_level {"level": "4"} => 把字句、商量、感动、坚持
+count_by_level {"level": "4"} => 4
+count_by_level {"level": "1"} => 0
+count_by_level {"level": " 4 "} => 4
+hsk_level {"word": "不存在的词"} => 未找到 不存在的词
+PASS: 3 个工具发现，7 个真实协议调用；配置及完整返回已保存。

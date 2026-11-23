@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "hsk-tools": {
+      "command": "/Users/guodong/Documents/Codex/2026-11-22/new-chat/outputs/第十周预习/课程代码/.venv/bin/python",
+      "args": [
+        "/Users/guodong/Documents/Codex/2026-10-12/ni/work/ai-course-lab/week10_MCP/hsk_mcp_server.py"
+      ]
+    }
+  }
+}

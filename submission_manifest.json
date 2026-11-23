@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1-W9",
+  "scope": "W1-W10（含 W11 规划预习）",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -100,7 +100,15 @@
     "week09_工具调用/evidence/trace_homework2_fixed_20261116.json",
     "week09_工具调用/evidence/trace_homework2_variance_20261116.json",
     "week09_工具调用/evidence/homework1_failures_20261116.json",
-    "week09_工具调用/evidence/smolagents_run_20261116.json"
+    "week09_工具调用/evidence/smolagents_run_20261116.json",
+    "week10_MCP/README.md",
+    "week10_MCP/mcp_practice.md",
+    "week10_MCP/hsk_mcp_server.py",
+    "week10_MCP/demo_client.py",
+    "week10_MCP/M1_会话协议草案.md",
+    "week10_MCP/evidence/mcp_run.json",
+    "week11_智能体/README.md",
+    "week11_智能体/evidence/04_planner运行.txt"
   ],
   "identical_copies": [
     [
