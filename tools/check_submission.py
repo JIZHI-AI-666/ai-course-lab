@@ -8,6 +8,9 @@ from urllib.parse import unquote
 
 ROOT=Path(__file__).resolve().parents[1]
 
+# 需要按文本读取的后缀；其余（png/jpg 等）只校验存在与非空。
+TEXT_SUFFIXES={'.md','.txt','.py','.json','.csv','.html','.sh','.bat','.example',''}
+
 def main():
     manifest=json.loads((ROOT/'submission_manifest.json').read_text(encoding='utf-8'))
     errors=[]
@@ -21,15 +24,17 @@ def main():
         p=ROOT/name
         check(p.is_file() and p.stat().st_size>0,'缺少或空文件：'+name)
         if not p.is_file():continue
-        content=p.read_text(encoding='utf-8')
-        check(not re.search(r'sk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9_-]{24,}',content),'疑似密钥：'+name)
-        if p.suffix=='.md':
-            # 仅检查正文中的标准 Markdown 链接，跳过代码块和外部链接。
-            prose=re.sub(r'```.*?```','',content,flags=re.S)
-            for target in re.findall(r'\[[^\]\n]*\]\(([^)\n]+)\)',prose):
-                if re.match(r'^[a-zA-Z]+:',target) or target.startswith('#'):continue
-                target=unquote(target.split('#')[0])
-                check((p.parent/target).exists(),f'失效链接：{name} -> {target}')
+        # 二进制证据（截图等）只校验存在与非空，密钥扫描只对文本生效。
+        if p.suffix.lower() in TEXT_SUFFIXES:
+            content=p.read_text(encoding='utf-8')
+            check(not re.search(r'sk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9_-]{24,}',content),'疑似密钥：'+name)
+            if p.suffix=='.md':
+                # 仅检查正文中的标准 Markdown 链接，跳过代码块和外部链接。
+                prose=re.sub(r'```.*?```','',content,flags=re.S)
+                for target in re.findall(r'\[[^\]\n]*\]\(([^)\n]+)\)',prose):
+                    if re.match(r'^[a-zA-Z]+:',target) or target.startswith('#'):continue
+                    target=unquote(target.split('#')[0])
+                    check((p.parent/target).exists(),f'失效链接：{name} -> {target}')
     for left,right in manifest['identical_copies']:
         check((ROOT/left).read_bytes()==(ROOT/right).read_bytes(),f'副本不一致：{left} / {right}')
 
@@ -79,6 +84,25 @@ def main():
                 check(bool(run['sources']) and all(s['text'] and s['chunk_id'] for s in run['sources']),'W7缺少完整检索依据')
     check('chroma_db/' in (ROOT/'.gitignore').read_text(),'W7数据库未忽略')
     check('.env' in (ROOT/'.gitignore').read_text(encoding='utf-8'),'未忽略.env')
+    # W12 低代码平台试跑：讲义要求机器人、提示词、课文知识库、一次作文试跑与截图。
+    w12=ROOT/'week12_低代码'
+    prompt_src=(w12/'system_prompt.md').read_text(encoding='utf-8')
+    teacher_part=prompt_src.split('# 选型反思模板')[0]
+    check(all(k in teacher_part for k in ['优点','问题','修改建议','需教师复核','HSK3']),
+          'W12 系统提示词缺少工作流或约束')
+    check('# 选型反思模板' in prompt_src,'W12 system_prompt.md 缺选型反思模板')
+    reply=(w12/'evidence'/'试跑回复_作文反馈.txt').read_text(encoding='utf-8')
+    for seg in ['优点','问题','修改建议']:
+        check(seg in reply,f'W12 试跑回复缺「{seg}」段')
+    check('需教师复核' in reply,'W12 试跑回复未标注需教师复核')
+    check('《愚公移山》' in reply or '愚公移山' in reply,'W12 试跑回复未引用课文例句')
+    for shot in ['试跑截图_01_输入与优点.png','试跑截图_02_作文输入原文.png']:
+        check((w12/'evidence'/shot).is_file(),'W12 缺试跑截图：'+shot)
+    record=(w12/'试跑记录.md').read_text(encoding='utf-8')
+    check('7713865743628501028' in record,'W12 试跑记录缺智能体 ID')
+    check('7644423373338837035' in record,'W12 试跑记录缺知识库 ID')
+    reflect=(w12/'选型反思.md').read_text(encoding='utf-8')
+    check(all(k in reflect for k in ['灵活性','可控性','上手速度']),'W12 选型反思缺三维评分')
     if errors:
         print('\n'.join('FAIL '+e for e in errors))
         print(f'{len(errors)} failures / {checks} checks')
