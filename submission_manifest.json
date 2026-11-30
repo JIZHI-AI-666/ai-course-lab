@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1-W10（含 W11 规划预习）",
+  "scope": "W1-W11（W12预习材料已备，平台试跑待完成）",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -108,7 +108,24 @@
     "week10_MCP/M1_会话协议草案.md",
     "week10_MCP/evidence/mcp_run.json",
     "week11_智能体/README.md",
-    "week11_智能体/evidence/04_planner运行.txt"
+    "week11_智能体/evidence/04_planner运行.txt",
+    "week11_智能体/planner_agent.py",
+    "week11_智能体/run_experiment.py",
+    "week11_智能体/test_planner_agent.py",
+    "week11_智能体/M1_会话协议定稿.md",
+    "week11_智能体/注入实验记录.md",
+    "week11_智能体/一页备课单.md",
+    "week11_智能体/一页备课单.html",
+    "week11_智能体/开源贡献记录.md",
+    "week11_智能体/data/愚公移山.txt",
+    "week11_智能体/evidence/experiment_20261130/summary.json",
+    "week11_智能体/evidence/experiment_20261130/defended.json",
+    "week11_智能体/evidence/experiment_20261130/restored.json",
+    "week11_智能体/evidence/experiment_before_prompt_refinement/injected.json",
+    "week11_智能体/evidence/防护验证摘要.md",
+    "week12_低代码/README.md",
+    "week12_低代码/system_prompt.md",
+    "week12_低代码/试跑作文.txt"
   ],
   "identical_copies": [
     [
@@ -120,6 +137,7 @@
     "本人逐行理解与现场演示",
     "雨课堂仓库地址登记与教师可访问",
     "第一、二周原始要求补充核对",
-    "历史截图与聊天中的密钥安全个人确认"
+    "历史截图与聊天中的密钥安全个人确认",
+    "W12已登录Coze，Agent名额已满，建机器人、作文反馈试跑及截图待完成"
   ]
 }

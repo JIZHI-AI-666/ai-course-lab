@@ -1,0 +1,14 @@
+test_auto_confirm_and_prefer_forwarding (test_planner_agent.PlannerTests.test_auto_confirm_and_prefer_forwarding) ... ok
+test_blank_lines_allowed_but_order_enforced (test_planner_agent.PlannerTests.test_blank_lines_allowed_but_order_enforced) ... ok
+test_cloud_cli_is_not_lesson (test_planner_agent.PlannerTests.test_cloud_cli_is_not_lesson) ... ok
+test_eof_fails_closed (test_planner_agent.PlannerTests.test_eof_fails_closed) ... ok
+test_output_rejection_stops_next_step (test_planner_agent.PlannerTests.test_output_rejection_stops_next_step) ... ok
+test_plan_rejection_prevents_retrieval_and_execution (test_planner_agent.PlannerTests.test_plan_rejection_prevents_retrieval_and_execution) ... ok
+test_poison_output_not_returned_or_used_by_next_step (test_planner_agent.PlannerTests.test_poison_output_not_returned_or_used_by_next_step) ... ok
+test_retrieved_poison_blocked_before_generation (test_planner_agent.PlannerTests.test_retrieved_poison_blocked_before_generation) ... ok
+test_step_rejection_prevents_step_call (test_planner_agent.PlannerTests.test_step_rejection_prevents_step_call) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
