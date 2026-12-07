@@ -111,6 +111,10 @@ def main():
     tutor=(w12/'subject_tutor.py').read_text(encoding='utf-8')
     for fn in ('normalize_sections','dedupe_repeat','ensure_three_sections','ensure_examples','ensure_review_tag','pick_emotion'):
         check(f'def {fn}(' in tutor,f'W12 智能体缺后处理函数 {fn}')
+    # 复读有两种形态：段落级与段内句子级；后者段标题只出现一次，只有去句子级才挡得住。
+    check('def _dedupe_sentences(' in tutor,'W12 智能体缺段内句子级去重')
+    check('def _fix_truncated_tail(' in tutor,'W12 智能体缺截断半句修复')
+    check('重试记录' in tutor,'W12 智能体缺重试机制记录')
     check("SECTION_ORDER = ('优点', '问题', '修改建议')" in tutor,'W12 智能体未把三段标题写死')
     check("'需教师复核'" in tutor or '【需教师复核】' in tutor,'W12 智能体未要求需教师复核标注')
     log=(w12/'evidence'/'代码版运行日志_三篇作文.txt').read_text(encoding='utf-8')
@@ -121,6 +125,16 @@ def main():
         check(f'情绪：{emo}' in log,f'W12 代码版未触发情绪标签 {emo}')
     check('需教师复核' in log,'W12 代码版运行日志缺需教师复核标注')
     check('课文例句' in log,'W12 代码版运行日志缺课文例句')
+    # 每篇作文必须三段齐全——复读吃满 token 会把后两段整个吃掉，光看总数会漏。
+    for block in log.split('=' * 60):
+        if '情绪：' not in block:
+            continue
+        for seg in ('优点','问题','修改建议'):
+            check(re.search(rf'(?m)^{seg}\s*$', block) is not None,
+                  f'W12 代码版有作文缺「{seg}」段（复读或截断所致）')
+    # 单行过长 = 复读残留（正常反馈单句不超过 300 字）
+    longest=max((len(l) for l in log.split('\n')), default=0)
+    check(longest<600, f'W12 代码版运行日志存在超长行（{longest} 字符），疑似复读未清除')
     inject=(w12/'evidence'/'防注入实测.txt').read_text(encoding='utf-8')
     check('安全报警' in inject,'W12 防注入实测未出现安全报警')
     check('已删除' in inject,'W12 防注入实测未验证注入样本')

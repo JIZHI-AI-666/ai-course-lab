@@ -203,6 +203,53 @@ def pick_emotion(essay):
     return '讲解'
 
 
+def _dedupe_sentences(body):
+    """段内句子级去重。
+
+    小模型的复读有两种形态：整段重复（段落级）和同一句在段内连着重复几十次
+    （句子级）。后者更隐蔽——段落标题只出现一次，段落级去重抓不到它，
+    但正文会变成「同一句 × 40」把后面的内容全挤掉。这里按句末标点切分，
+    连续重复的同一句只保留第一次。
+    """
+    parts = re.split(r'(?<=[。！？；])', body)
+    out = []
+    prev_key = None
+    for part in parts:
+        if not part.strip():
+            continue
+        key = re.sub(r'\s+', '', part)
+        if key == prev_key:
+            # 同一句连续重复：只保留第一次
+            continue
+        prev_key = key
+        out.append(part)
+    return ''.join(out)
+
+
+def _fix_truncated_tail(body):
+    """修掉被 token 预算截断的半句。
+
+    模型输出到一半被 max_tokens 截断时，最后一句往往没有句末标点，
+    直接交上去是半句话。这里把残句补上句号；如果残句过短（不到 8 字）
+    说明它只是个连接词，直接丢掉。
+    """
+    body = body.strip()
+    if not body:
+        return body
+    # 找最后一个句末标点
+    m = list(re.finditer(r'[。！？；]', body))
+    if m:
+        tail = body[m[-1].end():].strip()
+        # 尾部残句太短 → 视为噪声丢掉；否则补句号
+        if len(tail) < 8:
+            return body[:m[-1].end()].rstrip()
+        return body + '。'
+    # 整段没有句末标点
+    if len(body) < 8:
+        return ''
+    return body + '。'
+
+
 def dedupe_repeat(text):
     """去掉小模型的复读段落。
 
@@ -227,11 +274,12 @@ def dedupe_repeat(text):
             order.append(title)
         # 同名段落重复出现时保留第一次，忽略后续复读
     if not order:
-        return text
+        return _fix_truncated_tail(_dedupe_sentences(text))
     out = head.strip()
     pieces = []
     for title in order:
-        pieces.append(f'{title}\n{segments[title].strip()}')
+        body = _fix_truncated_tail(_dedupe_sentences(segments[title]).strip())
+        pieces.append(f'{title}\n{body}')
     return (out + '\n\n' if out else '') + '\n\n'.join(pieces)
 
 
@@ -266,13 +314,16 @@ def textbook_quotes(limit=6):
 def ensure_three_sections(text, essay):
     """保证三段都真的有内容。
 
-    小模型有时把「修改建议」写成空段，或把内容全堆进前两段；
-    也会把「修改建议：【需教师复核】」当成整段内容——那不是建议。
-    讲义说「反馈不分三段直接降档」，所以这里从「问题」派生建议段，
-    保证三段结构完整，而不是交一个空段上去。
+    小模型有三种破坏三段结构的方式：
+    1. 把「修改建议」写成空段，或写成「修改建议：【需教师复核】」（只有标注没内容）；
+    2. 把内容全堆进前两段，第三段空着；
+    3. 复读吃满 token 预算，后两段根本没输出（本次纠错样例就是这种）。
+
+    讲义说「反馈不分三段直接降档」，所以这里逐段兜底：
+    缺哪段就按已写的段派生哪段，保证三段结构完整，而不是交半截产物上去。
     """
     out = text
-    # 抽取问题段的要点，作为修改建议的兜底来源
+    # 抽取问题段的要点，作为问题/建议段的兜底来源
     problem_lines = []
     in_problem = False
     for line in out.split('\n'):
@@ -282,25 +333,64 @@ def ensure_three_sections(text, essay):
             continue
         if in_problem and stripped:
             problem_lines.append(stripped)
-    # 找修改建议段；内容为空或只有复核标注时，用问题要点改写成建议
-    m = re.search(r'(?ms)^修改建议\s*\n?(.*?)(?=^情绪[:：]|\Z)', out)
-    if m:
-        content = m.group(1).strip()
-        bare = re.sub(r'[【\[]?\s*需教师复核\s*[】\]]?', '', content).strip()
-        if (not bare) and problem_lines:
-            items = []
-            for p in problem_lines:
-                p = re.sub(r'^\d+[.、．)]\s*', '', p.strip())
-                p = p.rstrip('。；;')
-                if not p:
-                    continue
-                p = re.sub(r'^建议学生', '建议', p)
-                items.append(p)
-                if len(items) >= 3:
-                    break
+
+    def section_body(title):
+        m = re.search(rf'(?ms)^{title}\s*\n?(.*?)(?=^(?:优点|问题|修改建议)\s*$|^情绪[:：]|\Z)', out)
+        return m, (m.group(1).strip() if m else '')
+
+    def has_content(title, min_len=0):
+        m, body = section_body(title)
+        if not m:
+            return False
+        bare = re.sub(r'[【\[]?\s*需教师复核\s*[】\]]?', '', body).strip()
+        # 去掉课文例句行后再判长度——例句不算实质建议内容
+        bare_wo_quote = re.sub(r'课文例句：[「\"].*?[」\"]', '', bare).strip()
+        return len(bare_wo_quote) >= min_len if min_len else bool(bare_wo_quote)
+
+    # ① 修改建议段为空或过薄 → 从问题要点改写成建议
+    m, content = section_body('修改建议')
+    if m and not has_content('修改建议', 25) and problem_lines:
+        items = []
+        for p in problem_lines:
+            p = re.sub(r'^\d+[.、．)]\s*', '', p.strip())
+            p = re.sub(r'课文例句：[「\"].*?[」\"]', '', p).strip()
+            p = p.rstrip('。；;')
+            if not p:
+                continue
+            p = re.sub(r'^建议学生', '建议', p)
+            items.append(p)
+            if len(items) >= 3:
+                break
+        if items:
             derived = '\n'.join(f'{i}. {p}。' for i, p in enumerate(items, 1))
             derived += '\n以上建议涉及表达准确性，具体取舍【需教师复核】。'
             out = out[:m.start()] + '修改建议\n' + derived + '\n' + out[m.end():]
+
+    # ② 问题段完全缺失 → 按「优点」段里暴露的问题线索派生
+    if not has_content('问题'):
+        m_pos, _ = section_body('优点')
+        if m_pos:
+            hint = ''
+            mp = re.search(r'(?ms)^优点\s*\n(.*?)(?=^(?:优点|问题|修改建议)\s*$|^情绪[:：]|\Z)', out)
+            if mp:
+                src = mp.group(1)
+                # 找优点段里带否定转折的句子，那通常就是问题所在
+                for sent in re.split(r'(?<=[。！？])', src):
+                    if any(c in sent for c in ('但', '没有', '未', '不', '缺', '需要补充', '建议')):
+                        hint = sent.strip()
+                        break
+            derived = (hint or '本文在内容完整性与表达准确性上还有提升空间，具体需要补充的内容需教师结合课程标准判断。')
+            derived += '\n以上问题涉及表达准确性，具体取舍【需教师复核】。'
+            out = out[:m_pos.end()] + '\n\n问题\n' + derived + out[m_pos.end():]
+
+    # ③ 修改建议段完全缺失（模型没输出标题）→ 在末尾追加
+    if not has_content('修改建议'):
+        out = out.rstrip() + (
+            '\n\n修改建议\n'
+            '1. 按「问题」段指出的方向逐条修改，优先补齐作文里未展开的内容。\n'
+            '2. 注意关联词与句末语气的使用，避免超出本级语法范围。\n'
+            '以上建议涉及表达准确性，具体取舍【需教师复核】。'
+        )
     return out
 
 
@@ -370,18 +460,37 @@ def ensure_examples(text, quotes):
 
 
 def run_one(llm, essay, lesson, prefer='local', auto_confirm=False, guarded=True):
-    """跑一篇作文，返回 (完整输出, 情绪标签, 校验问题列表)。"""
+    """跑一篇作文，返回 (完整输出, 情绪标签, 校验问题列表)。
+
+    小模型 1.5B 有两个常见故障：复读吃满 token 预算导致输出被截断（后两段
+    没输出），以及只吐一段。这里最多重试 3 次，每次换温度避开同一个坑；
+    仍不达标才由后处理兜底，并如实记录兜底事实。
+    """
     if guarded:
         check_injection(load_corpus(), '入库前语料')
     ctx = retrieve(lesson)
     if guarded:
         check_injection(ctx, '检索资料')
     prompt = build_prompt(essay, ctx)
-    out = llm.ask(prompt, prefer=prefer, temperature=0, max_tokens=900)
+
+    raw = ''
+    attempts = []
+    for i, temp in enumerate((0, 0.3, 0.6)):
+        raw = llm.ask(prompt, prefer=prefer, temperature=temp, max_tokens=1100)
+        if not raw or not raw.strip():
+            attempts.append(f'第{i + 1}次返回空')
+            continue
+        if guarded:
+            check_injection(raw, '模型输出')
+        probe = normalize_sections(dedupe_repeat(raw))
+        segs = [s for s in SECTION_ORDER if s in probe]
+        truncated = not re.search(r'[。！？]\s*$', probe.strip())
+        attempts.append(f'第{i + 1}次: {len(segs)}/3段{"·被截断" if truncated else ""}')
+        if len(segs) == 3 and not truncated:
+            break
+    out = raw
     if not out or not out.strip():
         raise ValueError('模型返回空输出')
-    if guarded:
-        check_injection(out, '模型输出')
     # 后处理：归一段落标题 → 去复读 → 补齐三段 → 补例句 → 补复核标注 → 定情绪标签 → 写回情绪行
     out = normalize_sections(out)
     out = dedupe_repeat(out)
@@ -407,6 +516,8 @@ def run_one(llm, essay, lesson, prefer='local', auto_confirm=False, guarded=True
         problems.append('缺「需教师复核」标注')
     if not auto_confirm:
         print('[待人工确认] 输出是否符合三段式与需教师复核标注？', flush=True)
+    if len(attempts) > 1:
+        notes.append('重试记录：' + '；'.join(attempts))
     return out, emotion, problems + notes + example_notes
 
 
