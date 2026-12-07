@@ -103,6 +103,37 @@ def main():
     check('7644423373338837035' in record,'W12 试跑记录缺知识库 ID')
     reflect=(w12/'选型反思.md').read_text(encoding='utf-8')
     check(all(k in reflect for k in ['灵活性','可控性','上手速度']),'W12 选型反思缺三维评分')
+    check('我选' in reflect,'W12 选型反思缺「我选 X，因为」结论句')
+    # 讲义判分硬线：不得以「免费」「名气大」单独作为选择理由；须回应平台停服/迁移。
+    check('停服' in reflect or '归档' in reflect,'W12 选型反思未回应平台维护状态')
+    check('迁移' in reflect,'W12 选型反思未回应停服后的迁移方案')
+    # 阶段项目二可演示：代码版三段式 + 课文例句 + 需教师复核 + 情绪标签
+    tutor=(w12/'subject_tutor.py').read_text(encoding='utf-8')
+    for fn in ('normalize_sections','dedupe_repeat','ensure_three_sections','ensure_examples','ensure_review_tag','pick_emotion'):
+        check(f'def {fn}(' in tutor,f'W12 智能体缺后处理函数 {fn}')
+    check("SECTION_ORDER = ('优点', '问题', '修改建议')" in tutor,'W12 智能体未把三段标题写死')
+    check("'需教师复核'" in tutor or '【需教师复核】' in tutor,'W12 智能体未要求需教师复核标注')
+    log=(w12/'evidence'/'代码版运行日志_三篇作文.txt').read_text(encoding='utf-8')
+    for seg in ('优点','问题','修改建议'):
+        check(seg in log,f'W12 代码版运行日志缺「{seg}」段')
+    check(log.count('情绪：')>=3,'W12 代码版运行日志情绪标签不足三次')
+    for emo in ('鼓励','讲解','纠错'):
+        check(f'情绪：{emo}' in log,f'W12 代码版未触发情绪标签 {emo}')
+    check('需教师复核' in log,'W12 代码版运行日志缺需教师复核标注')
+    check('课文例句' in log,'W12 代码版运行日志缺课文例句')
+    inject=(w12/'evidence'/'防注入实测.txt').read_text(encoding='utf-8')
+    check('安全报警' in inject,'W12 防注入实测未出现安全报警')
+    check('已删除' in inject,'W12 防注入实测未验证注入样本')
+    # 作业 3：W13 预习试玩记录 + 源码判定逻辑
+    game=(w12/'W13试玩记录.md').read_text(encoding='utf-8')
+    check('w[0] === last' in game,'W13 试玩记录未说明接龙成功判定条件')
+    for shot in ['W13试玩截图_01_初始状态.png','W13试玩截图_05_最终得分.png']:
+        check((w12/'evidence'/shot).is_file(),'W13 缺试玩截图：'+shot)
+    # 作业 4：开源贡献 C2
+    contrib=(w12/'开源贡献记录.md').read_text(encoding='utf-8')
+    check('smolagents' in contrib,'W12 开源贡献记录未指明目标仓库')
+    check('smolagents/issues' in contrib or 'issues/' in contrib,'W12 开源贡献记录缺 issue 链接')
+    check((w12/'repro_openai_local_no_key.py').is_file(),'W12 缺开源贡献复现脚本')
     if errors:
         print('\n'.join('FAIL '+e for e in errors))
         print(f'{len(errors)} failures / {checks} checks')

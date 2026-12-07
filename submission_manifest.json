@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1-W12（W12 预习作业3 已在 Coze 真实试跑并留档）",
+  "scope": "W1-W12（阶段项目二已完成：代码版智能体可演示 + 300 字选型反思 + 情绪标签 + W13 预习 + 开源贡献 C2）",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -130,7 +130,22 @@
     "week12_低代码/选型反思.md",
     "week12_低代码/evidence/试跑回复_作文反馈.txt",
     "week12_低代码/evidence/试跑截图_01_输入与优点.png",
-    "week12_低代码/evidence/试跑截图_02_作文输入原文.png"
+    "week12_低代码/evidence/试跑截图_02_作文输入原文.png",
+    "week12_低代码/subject_tutor.py",
+    "week12_低代码/情绪标签映射.md",
+    "week12_低代码/W13试玩记录.md",
+    "week12_低代码/开源贡献记录.md",
+    "week12_低代码/repro_openai_local_no_key.py",
+    "week12_低代码/data/愚公移山.txt",
+    "week12_低代码/data/等级标准节选.txt",
+    "week12_低代码/evidence/代码版运行日志_三篇作文.txt",
+    "week12_低代码/evidence/防注入实测.txt",
+    "week12_低代码/evidence/开源贡献_复现输出.txt",
+    "week12_低代码/evidence/W13试玩截图_01_初始状态.png",
+    "week12_低代码/evidence/W13试玩截图_02_首字错误提示.png",
+    "week12_低代码/evidence/W13试玩截图_03_接对一次.png",
+    "week12_低代码/evidence/W13试玩截图_04_重复成语被拦.png",
+    "week12_低代码/evidence/W13试玩截图_05_最终得分.png"
   ],
   "identical_copies": [
     [
@@ -143,6 +158,7 @@
     "雨课堂仓库地址登记与教师可访问",
     "第一、二周原始要求补充核对",
     "历史截图与聊天中的密钥安全个人确认",
-    "W12 平台侧人工确认：智能体「HSK3-4中文作文反馈助教」（ID 7713865743628501028）需教师在扣子空间打开核验提示词全文、知识库关联与试跑历史；仓库侧截图与回复文本仅作留档"
+    "W12 智能体需教师本机复跑：python week12_低代码/subject_tutor.py（本机 Ollama qwen2.5:1.5b），核对三段式、课文例句、需教师复核标注与情绪标签；Coze 平台侧智能体为 W12 预习阶段留档，教师需登录扣子空间核验",
+    "开源贡献 C2 未向上游提交（本机无 GitHub 写凭据），issue 成稿与本机复现脚本在 week12_低代码/开源贡献记录.md 与 repro_openai_local_no_key.py，提交动作需本人执行"
   ]
 }
