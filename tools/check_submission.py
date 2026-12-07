@@ -123,6 +123,15 @@ def main():
     check(log.count('情绪：')>=3,'W12 代码版运行日志情绪标签不足三次')
     for emo in ('鼓励','讲解','纠错'):
         check(f'情绪：{emo}' in log,f'W12 代码版未触发情绪标签 {emo}')
+    # 讲义要求「三类标签各触发一次截图」——三类独立截图必须都在。
+    for num,emo in (('01','鼓励'),('02','讲解'),('03','纠错')):
+        shot=w12/'evidence'/f'情绪标签截图_{num}_{emo}.png'
+        check(shot.is_file(),f'W12 缺情绪标签独立截图：{emo}')
+        check(shot.is_file() and shot.stat().st_size>10000,f'W12 情绪标签截图过小：{emo}')
+    emo_doc=(w12/'情绪标签映射.md').read_text(encoding='utf-8')
+    for emo in ('鼓励','讲解','纠错'):
+        check(f'情绪标签截图_' in emo_doc and f'_{emo}.png' in emo_doc,
+              f'W12 情绪标签映射未引用 {emo} 截图')
     check('需教师复核' in log,'W12 代码版运行日志缺需教师复核标注')
     check('课文例句' in log,'W12 代码版运行日志缺课文例句')
     # 每篇作文必须三段齐全——复读吃满 token 会把后两段整个吃掉，光看总数会漏。
