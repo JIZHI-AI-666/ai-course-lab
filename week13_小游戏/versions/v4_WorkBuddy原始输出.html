@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成语接龙 · 华文小助手</title>
+<style>
+  /* ===== v4 定稿：CSS 段 —— 卡片化布局、配色变量、连击动画（结构与样式改动见「手工修改说明.md」） ===== */
+  :root{
+    --paper:#f7f3e9;
+    --ink:#333;
+    --brand:#8a5a2b;
+    --encourage:#2e7d32;
+    --explain:#1565c0;
+    --correct:#c62828;
+    --card:#fffdf7;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    text-align:center;background:var(--paper);color:var(--ink);
+    margin:0;padding:18px 12px 40px;
+  }
+  .wrap{max-width:620px;margin:0 auto}
+  h1{color:var(--brand);margin:.2em 0 .1em}
+  .sub{color:#8b7b66;font-size:.9rem;margin:0 0 14px}
+
+  /* 卡片容器：v2 只是纯流式排版，v4 起改为卡片，便于课堂上分块讲解 */
+  .card{
+    background:var(--card);border-radius:14px;
+    box-shadow:0 4px 14px rgba(138,90,43,.14);
+    padding:14px 16px;margin:12px auto;text-align:left;
+  }
+  .card h2{font-size:.95rem;color:var(--brand);margin:0 0 8px;letter-spacing:.05em}
+
+  /* 形象区：静态形象 + 气泡 + 情绪标签徽章 */
+  .avatar-zone{display:flex;align-items:center;gap:14px;text-align:left}
+  #face{width:96px;height:96px;flex:0 0 96px;border-radius:50%;
+        background:#fff;border:2px solid #e3d9c6;transition:transform .25s}
+  #face.pop{transform:scale(1.08)}
+  /* L0 降级占位：形象不可用时用它顶替，不留破图 */
+  #l0Face{display:none;width:96px;height:96px;flex:0 0 96px;border-radius:50%;
+           border:2px dashed #b9ac96;background:#fff;color:#9c8f7c;
+           font-size:.8rem;line-height:1.4;align-items:center;justify-content:center;text-align:center}
+  #l0Face.show{display:flex}
+  .bubble-wrap{flex:1;min-width:0}
+  #emotionTag{
+    display:inline-block;font-size:.8rem;padding:2px 10px;border-radius:999px;
+    color:#fff;background:#9e9e9e;margin-bottom:6px;
+  }
+  #bubble{
+    background:#fff;border:2px solid #e3d9c6;border-radius:12px;
+    padding:8px 12px;font-size:.95rem;line-height:1.5;min-height:1.5em;
+  }
+  #bubble.encourage{border-color:var(--encourage);color:var(--encourage)}
+  #bubble.explain{border-color:var(--explain);color:var(--explain)}
+  #bubble.correct{border-color:var(--correct);color:var(--correct)}
+
+  #box{font-size:2em;margin:.6em;letter-spacing:.2em;font-weight:bold;color:var(--brand)}
+  input{padding:.5em;font-size:1em;width:100%;max-width:20em;border:1px solid #d8cdb8;border-radius:8px}
+  button{padding:.5em 1.2em;font-size:1em;background:var(--brand);color:#fff;border:none;
+         border-radius:6px;cursor:pointer}
+  button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  button:hover{filter:brightness(1.08)}
+  .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  #tip{margin-top:1em;height:1.5em;font-weight:bold}
+  #score{color:#666}
+  #combo{color:var(--brand);font-weight:bold;min-height:1.4em}
+  #combo.pop{animation:pop .5s}
+  @keyframes pop{0%{transform:scale(.8)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  /* 可接提示区：告诉玩家还有哪些成语能接，避免「很快无解」 */
+  #candidates{font-size:.9rem;color:#7a6a55;line-height:1.7}
+  #candidates b{color:var(--brand);font-size:1.1em}
+
+  /* 降级提示条：素材加载失败时提示一次，3 秒后自动淡出 */
+  #degradeTip{
+    display:none;background:#fff3cd;border:1px solid #ffe08a;color:#7a5b00;
+    border-radius:8px;padding:8px 12px;font-size:.9rem;margin-top:10px;
+  }
+  .foot{color:#9c8f7c;font-size:.8rem;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>成语接龙 · 华文小助手</h1>
+  <p class="sub">国际中文教育 · 汉字成语课堂练习（W13 实验 4 定稿）</p>
+
+  <!-- 形象区（结构改动：v1 只有一行成语 + 一个输入框，没有形象与气泡） -->
+  <div class="card">
+    <h2>华文小助手</h2>
+    <div class="avatar-zone">
+      <img id="face" src="assets/face_explain.svg" alt="华文小助手形象">
+      <div id="l0Face" aria-label="纯文本模式占位">L0<br>纯文本</div>
+      <div class="bubble-wrap">
+        <span id="emotionTag">情绪：讲解</span>
+        <div id="bubble">先玩一局，接对了我会夸你，接错了我会告诉你首字应该是什么。</div>
+      </div>
+    </div>
+    <div id="degradeTip"></div>
+  </div>
+
+  <!-- 游戏区 -->
+  <div class="card">
+    <h2>接龙</h2>
+    <div id="box">愚公移山</div>
+    <input id="ans" placeholder="接一个成语（首字 = 上一成语尾字）" onkeydown="if(event.key==='Enter')check()">
+    <div class="row">
+      <button onclick="check()">提交</button>
+      <button class="ghost" onclick="hint()">提示一个可接成语</button>
+      <button class="ghost" onclick="toggleSound()" id="soundBtn">音效：开</button>
+      <button class="ghost" onclick="simulateDegrade()" id="degradeBtn">模拟形象素材缺失</button>
+    </div>
+    <p id="tip"></p>
+    <p id="score">得分：0</p>
+    <p id="combo"></p>
+  </div>
+
+  <!-- 学生留言区：内容参与情绪标签判定（复用 W12 pick_emotion 规则） -->
+  <div class="card">
+    <h2>我的表达（可选 · 决定小助手的表情）</h2>
+    <input id="note" placeholder="例：我很开心，谢谢老师，我会继续努力 / 我也觉得这个成语太难">
+    <p class="foot" style="margin:8px 0 0;text-align:left">
+      留言内容会按 W12《情绪标签映射.md》的规则判定情绪：含偏误句式 → 纠错；含两个以上正向词 → 鼓励；其余 → 讲解。
+      不填则按「接对=讲解、接错=纠错」处理。
+    </p>
+  </div>
+
+  <!-- 可接词提示 -->
+  <div class="card">
+    <h2>还能接什么</h2>
+    <div id="candidates"></div>
+  </div>
+
+  <p class="foot">
+    单文件前端 · 不联网、不收集任何数据 · 形象为自绘 SVG（assets/）<br>
+    素材加载失败时自动降级为纯文本气泡（L0），并提示一次。
+  </p>
+
+</div>
+
+<script>
+/* ===== 状态变量：沿用 v1 的三个核心状态，另加 v2/v3 需要的少量状态 ===== */
+let last = "山";                 // 当前待接的尾字
+let score = 0;                  // 得分
+let used = ["愚公移山"];         // 已用成语，防重复
+let combo = 0;                  // 连击计数（v3 反馈感迭代新增）
+let soundOn = true;             // 音效开关
+let degradeMode = false;        // 是否强制走 L0 降级
+
+/* ===== 成语库（v2 迭代新增）：解决「游戏很快无解」 ===== */
+/* 只放正向、适合课堂使用的常用成语；每个成语的尾字都另有可接项。 */
+const IDIOMS = [
+  "愚公移山","山高水长","长驱直入","入木三分","分秒必争","争先恐后","后来居上","上善若水","水到渠成","成竹在胸",
+  "胸有成竹","竹报平安","安居乐业","业精于勤","勤学苦练","练达老成","成千上万","万紫千红","红光满面","面面俱到",
+  "到岗到位","位高权重","量力而行","行云流水","水到渠成","风和日丽","丽日蓝天","天长地久","久别重逢","逢凶化吉",
+  "吉祥如意","意味深长","长年累月","月明星稀","稀奇古怪","怪力乱神","神采奕奕","异想天开","开门见山","山清水秀",
+  "秀色可餐","餐风饮露","露出马脚","脚踏实地","地久天长","龙飞凤舞","舞文弄墨","墨守成规","规行矩步","步步为营",
+  "营私舞弊","弊绝风清","清心寡欲","欲罢不能","能者多劳","劳苦功高","高枕无忧","忧国忧民","民不聊生","生机勃勃",
+  "勃然大怒","怒发冲冠","冠冕堂皇","皇天后土","土生土长","长江大河","河清海晏","晏然自若","若无其事","事半功倍",
+  "倍道兼行","行若无事","事出有因","因材施教","教学相长","长年累月","月下老人","人山人海","海阔天空","空前绝后",
+  "后来者居上","上下一心","心口如一","一诺千金","金玉良言","言而有信","信以为真","真心实意","意味深长","长话短说",
+  "说三道四","四平八稳","稳如泰山","山高水长","长话短说","说来话长","长年累月","月下老人","人定胜天","天下无双",
+  "双管齐下","下笔成章","章句之徒","徒劳无功","功成名就","就事论事","事在人为","为所欲为","为民除害","害群之马"
+];
+
+/* W12《情绪标签映射.md》判定规则的可执行版本：输入文本 → 情绪标签 */
+const WRONG_PATTERNS = ["太难,","太难。","所以我也要","我也要常常","很努力，所以"];
+const POSITIVE_WORDS = ["很开心","高兴","谢谢老师","努力","喜欢","进步","坚持","我爱"];
+function pick_emotion(text){
+  const t = (text || "").trim();
+  if(!t) return "讲解";
+  if(WRONG_PATTERNS.some(p => t.indexOf(p) >= 0)) return "纠错";
+  const hit = POSITIVE_WORDS.filter(w => t.indexOf(w) >= 0).length;
+  if(hit >= 2) return "鼓励";
+  return "讲解";
+}
+
+/* 标签 → 形象/气泡/颜色（W12 映射表落地） */
+const EMOTION_MAP = {
+  "鼓励":{img:"assets/face_encourage.svg",cls:"encourage",color:"#2e7d32",bubble:"接对了！继续保持，这个接法我记住了。"},
+  "讲解":{img:"assets/face_explain.svg",cls:"explain",color:"#1565c0",bubble:"我记住这个接法了，再看一个例子。"},
+  "纠错":{img:"assets/face_correct.svg",cls:"correct",color:"#c62828",bubble:"这里首字对不上，看看应该接哪个字。"}
+};
+
+/* ===== 形象驱动（作业 2 · L1）：标签 → 表情帧 + 气泡 + 颜色 ===== */
+let degradeTimer = null;
+function apply_emotion(tag, customText){
+  const m = EMOTION_MAP[tag] || EMOTION_MAP["讲解"];
+  const face = document.getElementById("face");
+  const bubble = document.getElementById("bubble");
+  const tagEl = document.getElementById("emotionTag");
+
+  tagEl.textContent = "情绪：" + tag;
+  tagEl.style.background = m.color;
+  bubble.className = m.cls;
+  bubble.textContent = customText || m.bubble;
+
+  /* 降级路径：素材缺失时不留破图，回退到纯文本气泡（L0），3 秒内提示一次 */
+  if(degradeMode){
+    face.src = "assets/__missing_face__.svg";
+  }else{
+    face.src = m.img;
+    document.getElementById("l0Face").classList.remove("show");
+    face.style.display = "";
+  }
+  face.classList.add("pop");
+  setTimeout(function(){ face.classList.remove("pop"); }, 260);
+}
+function face_onerror(){
+  /* 图片加载失败 → L0 纯文本气泡：形象换成占位块，标签与气泡文字保留 */
+  const face = document.getElementById("face");
+  const l0 = document.getElementById("l0Face");
+  face.style.display = "none";
+  l0.classList.add("show");
+  const tip = document.getElementById("degradeTip");
+  tip.style.display = "block";
+  tip.textContent = "形象素材加载失败，已降级为纯文本气泡（L0）。游戏功能不受影响。";
+  if(degradeTimer) clearTimeout(degradeTimer);
+  degradeTimer = setTimeout(function(){
+    tip.style.display = "none";
+    tip.textContent = "";
+  }, 3000);
+}
+function restoreFace(){
+  /* 恢复 L1：从 L0 切回静态形象 */
+  const face = document.getElementById("face");
+  const l0 = document.getElementById("l0Face");
+  l0.classList.remove("show");
+  face.style.display = "";
+  const m = EMOTION_MAP[document.getElementById("emotionTag").textContent.replace("情绪：","")] || EMOTION_MAP["讲解"];
+  face.src = m.img;
+}
+function simulateDegrade(){
+  /* 演示降级：把形象素材指向一个不存在的文件，真实触发 img 的 error 事件 */
+  degradeMode = !degradeMode;
+  const btn = document.getElementById("degradeBtn");
+  if(degradeMode){
+    document.getElementById("face").src = "assets/__missing_face__.svg";
+    btn.textContent = "恢复形象素材";
+  }else{
+    restoreFace();
+    btn.textContent = "模拟形象素材缺失";
+  }
+}
+
+/* ===== 音效（v4 氛围迭代）：Web Audio 合成，不引入外部音频文件 ===== */
+let audioCtx = null;
+function beep(ok){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.type = ok ? "sine" : "triangle";
+    o.frequency.value = ok ? 660 : 220;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (ok ? 0.28 : 0.22));
+    o.start(); o.stop(audioCtx.currentTime + (ok ? 0.3 : 0.24));
+  }catch(e){ /* 无声环境忽略 */ }
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById("soundBtn").textContent = "音效：" + (soundOn ? "开" : "关");
+}
+
+/* ===== 判定逻辑（JS 段）——v1 的四道闸保留顺序，v2 起加入词库校验与提示 ===== */
+function check(){
+  const ansEl = document.getElementById("ans");
+  const tip = document.getElementById("tip");
+  const w = ansEl.value.trim();
+  const note = document.getElementById("note").value;
+
+  /* ① 空输入 */
+  if(!w){
+    tip.textContent = "请输入一个成语";
+    tip.style.color = "#8b7b66";
+    apply_emotion(pick_emotion(note) === "鼓励" ? "鼓励" : "讲解", "还没输入呢，想一个四字成语试试。");
+    return;
+  }
+  /* ② 长度不足 */
+  if(w.length < 4){
+    tip.textContent = "成语一般为 4 个字，请检查";
+    tip.style.color = "#8b7b66";
+    apply_emotion("讲解", "成语一般是四个字，你再数一遍。");
+    return;
+  }
+  /* ③ 重复使用 */
+  if(used.indexOf(w) >= 0){
+    tip.textContent = "这个成语已经用过啦，换一个";
+    tip.style.color = EMOTION_MAP["纠错"].color;
+    apply_emotion("纠错", "「" + w + "」已经用过了，换一个没试过的。");
+    beep(false);
+    return;
+  }
+  /* ⑤ 核心判定：首字 == 上一成语尾字
+     顺序调整（v4 修正）：词库校验从「接龙之前」挪到「接龙之后」。
+     v2/v3 把词库校验插在第 4 道闸，库外成语会被提前拦下，
+     「首字不符 → 纠错表情」这条分支根本走不到，演示不了纠错形象。
+     现在改成：先判接龙对错，库外成语如果首字对得上，照样算接对（记作拓展词）。 */
+  if(w[0] === last){
+    const inLibrary = IDIOMS.indexOf(w) >= 0;
+    score += 10 + Math.min(combo, 5) * 2;   /* v3：连击加成 */
+    combo += 1;
+    used.push(w);
+    tip.textContent = inLibrary ? "✓ 接对了！" : "✓ 接对了！（拓展词，本课词库暂未收录）";
+    tip.style.color = EMOTION_MAP["鼓励"].color;
+    last = w[w.length - 1];
+    document.getElementById("box").textContent = w;
+    document.getElementById("score").textContent = "得分：" + score;
+    ansEl.value = "";
+    const c = document.getElementById("combo");
+    c.textContent = combo >= 2 ? ("连击 ×" + combo + "　本轮 +" + (10 + Math.min(combo - 1, 5) * 2) + " 分") : "";
+    c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    apply_emotion(pick_emotion(note), EMOTION_MAP[pick_emotion(note)].bubble);
+    beep(true);
+  } else {
+    combo = 0;
+    document.getElementById("combo").textContent = "";
+    tip.textContent = "✗ 首字应为「" + last + "」";
+    tip.style.color = EMOTION_MAP["纠错"].color;
+    apply_emotion("纠错", "✗ 首字应为「" + last + "」，再试一次。");
+    beep(false);
+  }
+  render_candidates();
+}
+
+/* 可接词提示（v2 新增）：按当前尾字列出词库中能接的成语 */
+function render_candidates(){
+  const box = document.getElementById("candidates");
+  const list = IDIOMS.filter(x => x[0] === last && used.indexOf(x) < 0).slice(0, 12);
+  if(!list.length){
+    box.innerHTML = "以「" + last + "」开头的成语已经用完了——点「提示一个可接成语」换一个起点。";
+    return;
+  }
+  box.innerHTML = "首字是「<b>" + last + "</b>」的可接成语（共 " + list.length + " 个）：<br>" + list.join("　");
+}
+function hint(){
+  const pool = IDIOMS.filter(x => used.indexOf(x) < 0);
+  if(!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const tip = document.getElementById("tip");
+  tip.textContent = "提示：可以接「" + pick + "」（它的首字是「" + pick[0] + "」）";
+  tip.style.color = EMOTION_MAP["讲解"].color;
+  apply_emotion("讲解", "试试「" + pick + "」，首字要是「" + pick[0] + "」。");
+}
+
+/* 初始化 */
+document.getElementById("face").addEventListener("error", face_onerror);
+render_candidates();
+</script>
+</body>
+</html>

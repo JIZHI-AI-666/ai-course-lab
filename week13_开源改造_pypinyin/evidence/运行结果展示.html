@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>pypinyin 实际运行记录</title><style>body{font:18px system-ui;max-width:1000px;margin:40px auto;background:#f7f3e9;color:#263238}pre{white-space:pre-wrap;background:white;padding:24px;border-radius:12px;font-size:16px}h1{color:#725031}</style><h1>pypinyin 课堂注音 · 运行留证</h1><p>2026-12-14 · 从实际命令输出生成的展示页（不是终端截图）</p><h2>原项目</h2><pre>python3 -m pypinyin 重庆银行
+chóng qìng yín háng
+</pre><h2>改造后 JSON 导出</h2><pre>[
+  {
+    &quot;text&quot;: &quot;重庆银行&quot;,
+    &quot;style&quot;: &quot;TONE3&quot;,
+    &quot;syllables&quot;: [
+      [
+        &quot;chong2&quot;
+      ],
+      [
+        &quot;qing4&quot;
+      ],
+      [
+        &quot;yin2&quot;
+      ],
+      [
+        &quot;hang2&quot;
+      ]
+    ],
+    &quot;teacher_review_required&quot;: true
+  },
+  {
+    &quot;text&quot;: &quot;衣裳&quot;,
+    &quot;style&quot;: &quot;TONE3&quot;,
+    &quot;syllables&quot;: [
+      [
+        &quot;yi1&quot;
+      ],
+      [
+        &quot;shang5&quot;
+      ]
+    ],
+    &quot;teacher_review_required&quot;: true
+  }
+]
+</pre><h2>9 项测试</h2><pre>test_custom (test_lesson.LessonTests.test_custom) ... ok
+test_heteronym (test_lesson.LessonTests.test_heteronym) ... ok
+test_invalid (test_lesson.LessonTests.test_invalid) ... ok
+test_neutral (test_lesson.LessonTests.test_neutral) ... ok
+test_original (test_lesson.LessonTests.test_original) ... ok
+test_override (test_lesson.LessonTests.test_override) ... ok
+test_slug_reject (test_lesson.LessonTests.test_slug_reject) ... ok
+test_styles (test_lesson.LessonTests.test_styles) ... ok
+test_text (test_lesson.LessonTests.test_text) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.372s
+
+OK
+</pre>

@@ -1,0 +1,28 @@
+const {chromium}=require('playwright');
+const fs=require('fs');const path=require('path');const assert=require('assert');
+(async()=>{
+ const browser=await chromium.launch({headless:true}); const page=await browser.newPage({viewport:{width:1000,height:1100}});
+ const root=path.resolve(__dirname, '..'); const log=[];const errors=[];
+ page.on('pageerror',e=>errors.push(String(e))); const requests=[];page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+ await page.goto('file://'+root+'/subject_game.html');
+ const test=async(name,fn)=>{await fn();log.push({name,pass:true});};
+ const input=async(w)=>{await page.locator('#ans').fill(w);await page.getByRole('button',{name:'提交',exact:true}).click();};
+ const shot=async(n)=>page.screenshot({path:root+'/evidence/补修_'+n+'.png',fullPage:true});
+ await test('初始形象可加载，讲解标签',async()=>{await page.waitForFunction(()=>document.getElementById('face').naturalWidth>0);assert.match(await page.locator('#emotionTag').innerText(),/讲解/);});await shot('01_初始');
+ await test('空输入不计分',async()=>{await input('');assert.match(await page.locator('#tip').innerText(),/请输入/);});
+ await test('短词与超长词不计分',async()=>{for(const w of ['山水','山高水长啊']){await input(w);assert.match(await page.locator('#tip').innerText(),/四字/);}});
+ await test('错误首字切换纠错',async()=>{await input('一诺千金');assert.match(await page.locator('#tip').innerText(),/首字应为「山」/);assert.match(await page.locator('#emotionTag').innerText(),/纠错/);});await shot('02_纠错');
+ await test('伪造四字词不能刷分',async()=>{await input('山甲乙丙');assert.equal(await page.locator('#score').innerText(),'得分：0');assert.match(await page.locator('#tip').innerText(),/未收录/);});
+ await test('提示必须可接且不修改状态',async()=>{await page.getByRole('button',{name:'提示一个可接成语'}).click();assert.match(await page.locator('#tip').innerText(),/山高水长/);assert.equal(await page.locator('#score').innerText(),'得分：0');});await shot('03_提示');
+ await test('答对鼓励，连击计分10+12',async()=>{await input('山高水长');assert.match(await page.locator('#emotionTag').innerText(),/鼓励/);await input('长驱直入');assert.equal(await page.locator('#score').innerText(),'得分：22');});await shot('04_鼓励连击');
+ await test('重复不加分',async()=>{await input('山高水长');assert.match(await page.locator('#tip').innerText(),/已经用过/);assert.equal(await page.locator('#score').innerText(),'得分：22');});
+ await test('图片失败真实触发L0且气泡保留',async()=>{await page.getByRole('button',{name:'模拟形象素材缺失'}).click();await page.locator('#l0Face.show').waitFor();assert(await page.locator('#bubble').innerText());});await shot('05_L0降级');
+ await test('降级中仍能答题且通知不重复弹出',async()=>{await page.waitForTimeout(3100);await input('入木三分');assert.equal(await page.locator('#score').innerText(),'得分：36');assert.equal(await page.locator('#degradeTip').isVisible(),false);});
+ await test('恢复形象',async()=>{await page.getByRole('button',{name:'恢复形象素材'}).click();await page.waitForFunction(()=>document.getElementById('face').naturalWidth>0);assert.equal(await page.locator('#l0Face').isVisible(),false);});
+ await test('重开清空得分与已用词，回车提交可用',async()=>{await page.getByRole('button',{name:'重新开始'}).click();assert.equal(await page.locator('#score').innerText(),'得分：0');await page.locator('#ans').fill('山高水长');await page.locator('#ans').press('Enter');assert.equal(await page.locator('#score').innerText(),'得分：10');});
+ await test('穷尽词库后明确终局且提示不伪造',async()=>{await page.evaluate(()=>{used=IDIOMS.slice();render_candidates();hint();});assert.match(await page.locator('#tip').innerText(),/无可接/);});
+ await test('非法情绪标签回退讲解',async()=>{await page.evaluate(()=>apply_emotion('非法'));assert.equal(await page.locator('#emotionTag').innerText(),'情绪：讲解');});
+ await test('移动端无横向溢出',async()=>{await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'重新开始'}).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));});await shot('06_手机');
+ await test('无远端请求与脚本异常',async()=>{assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);});
+ fs.writeFileSync(root+'/evidence/补修测试结果.json',JSON.stringify({date:'2026-12-14',runner:'Playwright Chromium; real file:// browser interactions',tests:log,errors,remoteRequests:requests},null,2));console.log(JSON.stringify(log,null,2));await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

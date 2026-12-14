@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-14",
+  "runner": "Playwright Chromium; real file:// browser interactions",
+  "tests": [
+    {
+      "name": "初始形象可加载，讲解标签",
+      "pass": true
+    },
+    {
+      "name": "空输入不计分",
+      "pass": true
+    },
+    {
+      "name": "短词与超长词不计分",
+      "pass": true
+    },
+    {
+      "name": "错误首字切换纠错",
+      "pass": true
+    },
+    {
+      "name": "伪造四字词不能刷分",
+      "pass": true
+    },
+    {
+      "name": "提示必须可接且不修改状态",
+      "pass": true
+    },
+    {
+      "name": "答对鼓励，连击计分10+12",
+      "pass": true
+    },
+    {
+      "name": "重复不加分",
+      "pass": true
+    },
+    {
+      "name": "图片失败真实触发L0且气泡保留",
+      "pass": true
+    },
+    {
+      "name": "降级中仍能答题且通知不重复弹出",
+      "pass": true
+    },
+    {
+      "name": "恢复形象",
+      "pass": true
+    },
+    {
+      "name": "重开清空得分与已用词，回车提交可用",
+      "pass": true
+    },
+    {
+      "name": "穷尽词库后明确终局且提示不伪造",
+      "pass": true
+    },
+    {
+      "name": "非法情绪标签回退讲解",
+      "pass": true
+    },
+    {
+      "name": "移动端无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "无远端请求与脚本异常",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "remoteRequests": []
+}

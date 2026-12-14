@@ -1,0 +1,14 @@
+test_custom (test_lesson.LessonTests.test_custom) ... ok
+test_heteronym (test_lesson.LessonTests.test_heteronym) ... ok
+test_invalid (test_lesson.LessonTests.test_invalid) ... ok
+test_neutral (test_lesson.LessonTests.test_neutral) ... ok
+test_original (test_lesson.LessonTests.test_original) ... ok
+test_override (test_lesson.LessonTests.test_override) ... ok
+test_slug_reject (test_lesson.LessonTests.test_slug_reject) ... ok
+test_styles (test_lesson.LessonTests.test_styles) ... ok
+test_text (test_lesson.LessonTests.test_text) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.372s
+
+OK

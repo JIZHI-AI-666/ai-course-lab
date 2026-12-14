@@ -1,0 +1,2 @@
+python3 -m pypinyin 重庆银行
+chóng qìng yín háng

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="鼓励表情：华文小助手微笑竖起大拇指">
+  <circle cx="60" cy="60" r="56" fill="#e8f5e9" stroke="#2e7d32" stroke-width="4"/>
+  <circle cx="43" cy="52" r="5" fill="#2e7d32"/>
+  <circle cx="77" cy="52" r="5" fill="#2e7d32"/>
+  <path d="M40 72 q20 20 40 0" fill="none" stroke="#2e7d32" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(84 74) rotate(18)">
+    <rect x="0" y="0" width="14" height="26" rx="7" fill="#2e7d32"/>
+    <rect x="-2" y="-14" width="9" height="16" rx="4.5" fill="#2e7d32"/>
+    <rect x="7" y="-12" width="9" height="14" rx="4.5" fill="#2e7d32"/>
+  </g>
+  <text x="60" y="112" text-anchor="middle" font-size="11" font-family="Microsoft YaHei, sans-serif" fill="#2e7d32">鼓励</text>
+</svg>
