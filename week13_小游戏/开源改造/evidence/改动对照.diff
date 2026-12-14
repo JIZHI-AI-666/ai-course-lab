@@ -1,0 +1,127 @@
+ .../pypinyin_core_original.py => idiom_pinyin.py   | 88 +++++++++++++++++++++-
+ 1 file changed, 86 insertions(+), 2 deletions(-)
+diff --git a/vendor/pypinyin_core_original.py b/idiom_pinyin.py
+index 8c83e4b..f9db3ee 100644
+--- a/vendor/pypinyin_core_original.py
++++ b/idiom_pinyin.py
+@@ -51,6 +51,12 @@ def load_phrases_dict(phrases_dict, style='default'):
+         PHRASES_DICT.update(phrases_dict)
+ 
+     mmseg.retrain(mmseg.seg)
++    # [改造 A] 原实现无返回值，教学层无法确认自定义词库是否真的登记成功。
++    # 现在返回本次登记的词条数，并在词条格式不合规时直接报错，避免静默失败。
++    for k, v in phrases_dict.items():
++        if not isinstance(v, list) or len(v) != len(k):
++            raise ValueError('教学词库格式错误：%s 的注音数应与字数一致' % k)
++    return len(phrases_dict)
+ 
+ 
+ class Pinyin(object):
+@@ -205,8 +211,15 @@ def to_fixed(pinyin, style, strict=True):
+ _to_fixed = to_fixed
+ 
+ 
+-def handle_nopinyin(chars, errors='default', heteronym=True):
++def _teaching_errors(chars):
++    # [改造 C] 教学标注回调：非汉字不猜测、不丢弃，显式标注便于课堂讲解。
++    return '[非汉字:%s]' % chars
++
++
++def handle_nopinyin(chars, errors='default', heteronym=True, teaching=False):
+     # 用于向后兼容，TODO: 废弃
++    if teaching:
++        return _teaching_errors(chars)
+     return _default_convert.handle_nopinyin(
+         chars, style=None, errors=errors, heteronym=heteronym, strict=True)
+ 
+@@ -225,7 +238,7 @@ def phrase_pinyin(phrase, style, heteronym, errors='default', strict=True):
+ 
+ def pinyin(hans, style=Style.TONE, heteronym=False,
+            errors='default', strict=True,
+-           v_to_u=False, neutral_tone_with_five=False):
++           v_to_u=False, neutral_tone_with_five=False, teaching=False):
+     """将汉字转换为拼音，返回汉字的拼音列表。
+ 
+     :param hans: 汉字字符串( ``'你好吗'`` )或列表( ``['你好', '吗']`` ).
+@@ -276,6 +289,11 @@ def pinyin(hans, style=Style.TONE, heteronym=False,
+       >>> pinyin('衣裳', style=Style.TONE3, neutral_tone_with_five=True)
+       [['yi1'], ['shang5']]
+     """
++    # [改造 B] 教学材料常含标点、数字、拼音占位符；原版 'default' 会原样保留，
++    # 学生分不清「这是没查到」还是「本来就不是汉字」。teaching=True 时改走
++    # _teaching_errors 回调，把非汉字显式标注出来并保留位置。
++    if teaching:
++        errors = _teaching_errors
+     _pinyin = Pinyin(UltimateConverter(
+         v_to_u=v_to_u, neutral_tone_with_five=neutral_tone_with_five))
+     return _pinyin.pinyin(
+@@ -386,3 +404,69 @@ def lazy_pinyin(hans, style=Style.NORMAL, errors='default', strict=True,
+         tone_sandhi=tone_sandhi))
+     return _pinyin.lazy_pinyin(
+         hans, style=style, errors=errors, strict=strict)
++
++
++# =====================================================================
++# [改造 D] 教学层：国际中文成语注音与多音字辨析
++# 基于上面改造后的 pinyin() 与 load_phrases_dict()，不是另起炉灶。
++# =====================================================================
++
++# 本课自定义成语词库：给 W13 成语接龙游戏做逐字注音卡片。
++TEACHING_IDIOMS = [
++    '愚公移山', '山高水长', '长驱直入', '入木三分',
++    '分秒必争', '争先恐后', '后来居上', '上善若水',
++]
++
++
++def register_teaching_idioms():
++    """把本课成语登记进 pypinyin 词组词典，返回实际登记条数。"""
++    book = {}
++    for word in TEACHING_IDIOMS:
++        # 逐字取默认读音，构成 pypinyin 要求的 [[..],[..]] 结构
++        cols = [[col[0]] for col in pinyin(word)]
++        book[word] = cols
++    return load_phrases_dict(book)
++
++
++def annotate_idiom(word, style=Style.TONE):
++    """返回一张成语注音卡片：逐字注音 + 多音字候选 + 尾字 + 风格切换。"""
++    default = pinyin(word, style=style, teaching=True)
++    multi = pinyin(word, style=style, heteronym=True, teaching=True)
++    chars = list(word)
++    rows = []
++    for i, ch in enumerate(chars):
++        reads = multi[i] if i < len(multi) else []
++        rows.append({
++            '字': ch,
++            '本词读音': default[i][0] if i < len(default) else '',
++            '多音字': len(reads) > 1,
++            '其他读音': [r for r in reads if r != default[i][0]],
++        })
++    return {
++        '成语': word,
++        '注音': ' '.join(r['本词读音'] for r in rows),
++        '尾字': word[-1],
++        '多音字': [r['字'] for r in rows if r['多音字']],
++        '逐字': rows,
++    }
++
++
++def tone_style_cards(word):
++    """注音风格切换：声调符号 / 数字声调 / 首字母，用于分级练习。"""
++    return {
++        'TONE': ' '.join(x[0] for x in pinyin(word, style=Style.TONE)),
++        'TONE2': ' '.join(x[0] for x in pinyin(word, style=Style.TONE2)),
++        'FIRST_LETTER': ' '.join(x[0] for x in pinyin(word, style=Style.FIRST_LETTER)),
++    }
++
++
++if __name__ == '__main__':
++    n = register_teaching_idioms()
++    print('[改造 A] 自定义成语词库登记条数：', n)
++    for w in TEACHING_IDIOMS[:5]:
++        card = annotate_idiom(w)
++        print('[改造 D]', card['成语'], '|', card['注音'], '| 尾字', card['尾字'],
++              '| 多音字', card['多音字'] or '无')
++    print('[改造 B/C] 含标点教学材料：', pinyin('愚公移山，1！', teaching=True))
++    print('[原版行为] 含标点教学材料：', pinyin('愚公移山，1！'))
++    print('[改造 D] 风格切换：', tone_style_cards('山高水长'))

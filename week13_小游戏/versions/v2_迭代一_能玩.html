@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>成语接龙 · 华文小助手（v2 迭代一 · 能玩）</title>
+<style>
+  body{font-family:"Microsoft YaHei",sans-serif;text-align:center;background:#f7f3e9;color:#333}
+  h1{color:#8a5a2b}
+  #box{font-size:2em;margin:.6em;letter-spacing:.2em}
+  input{padding:.5em;font-size:1em;width:14em}
+  button{padding:.5em 1.2em;font-size:1em;background:#8a5a2b;color:#fff;border:none;border-radius:4px;cursor:pointer}
+  button.ghost{background:#fff;color:#8a5a2b;border:1px solid #8a5a2b}
+  #tip{margin-top:1em;height:1.5em;font-weight:bold}
+  #score{color:#666}
+  #candidates{font-size:.9rem;color:#7a6a55;line-height:1.7;margin-top:1.4em}
+  #candidates b{color:#8a5a2b;font-size:1.1em}
+</style>
+</head>
+<body>
+<h1>成语接龙 · 华文小助手</h1>
+<p style="color:#8b7b66;font-size:.9rem">迭代一：先解决「很快无解」——加词库校验与可接提示</p>
+<div id="box">愚公移山</div>
+<input id="ans" placeholder="接一个成语（首字 = 上一成语尾字）" onkeydown="if(event.key==='Enter')check()">
+<div>
+  <button onclick="check()">提交</button>
+  <button class="ghost" onclick="hint()">提示一个可接成语</button>
+</div>
+<p id="tip"></p>
+<p id="score">得分：0</p>
+<div id="candidates"></div>
+
+<script>
+let last = "山";
+let score = 0;
+let used = ["愚公移山"];
+
+/* 迭代一新增：常用成语词库（正向、适合课堂） */
+const IDIOMS = [
+  "愚公移山","山高水长","长驱直入","入木三分","分秒必争","争先恐后","后来居上","上善若水","水到渠成","成竹在胸",
+  "胸有成竹","竹报平安","安居乐业","业精于勤","勤学苦练","练达老成","成千上万","万紫千红","红光满面","面面俱到",
+  "到岗到位","位高权重","量力而行","行云流水","风和日丽","丽日蓝天","天长地久","久别重逢","逢凶化吉",
+  "吉祥如意","意味深长","长年累月","月明星稀","稀奇古怪","怪力乱神","神采奕奕","异想天开","开门见山","山清水秀",
+  "秀色可餐","餐风饮露","露出马脚","脚踏实地","地久天长","龙飞凤舞","舞文弄墨","墨守成规","规行矩步","步步为营",
+  "营私舞弊","弊绝风清","清心寡欲","欲罢不能","能者多劳","劳苦功高","高枕无忧","忧国忧民","民不聊生","生机勃勃",
+  "勃然大怒","怒发冲冠","冠冕堂皇","皇天后土","土生土长","长江大河","河清海晏","晏然自若","若无其事","事半功倍",
+  "倍道兼行","行若无事","事出有因","因材施教","教学相长","月下老人","人山人海","海阔天空","空前绝后","上下一心",
+  "心口如一","一诺千金","金玉良言","言而有信","信以为真","真心实意","长话短说","说三道四","四平八稳","稳如泰山",
+  "山高水长","说来话长","人定胜天","天下无双","双管齐下","下笔成章","徒劳无功","功成名就","就事论事","事在人为"
+];
+
+function check(){
+  const ansEl = document.getElementById("ans");
+  const tip = document.getElementById("tip");
+  const w = ansEl.value.trim();
+  if(!w){ tip.innerText = "请输入一个成语"; return; }
+  if(w.length < 4){ tip.innerText = "成语一般为 4 个字，请检查"; return; }
+  if(used.indexOf(w) >= 0){
+    tip.innerText = "这个成语已经用过啦，换一个";
+    tip.style.color = "#c62828";
+    return;
+  }
+  /* 迭代一新增第 4 道闸：词库校验。规则变了——不在词库内不判错，只提示未收录 */
+  if(IDIOMS.indexOf(w) < 0){
+    tip.innerText = "「" + w + "」还没收录进本课词库，先用词库里的成语练习";
+    tip.style.color = "#1565c0";
+    return;
+  }
+  if(w[0] === last){
+    score += 10;
+    used.push(w);
+    tip.innerText = "✓ 接对了！";
+    tip.style.color = "#2e7d32";
+    last = w[w.length - 1];
+    document.getElementById("box").innerText = w;
+    document.getElementById("score").innerText = "得分：" + score;
+    ansEl.value = "";
+  } else {
+    tip.innerText = "✗ 首字应为「" + last + "」";
+    tip.style.color = "#c62828";
+  }
+  render_candidates();
+}
+
+/* 迭代一新增：按当前尾字列出还能接的成语 */
+function render_candidates(){
+  const box = document.getElementById("candidates");
+  const list = IDIOMS.filter(x => x[0] === last && used.indexOf(x) < 0).slice(0, 12);
+  if(!list.length){
+    box.innerHTML = "以「" + last + "」开头的成语已经用完了——点「提示一个可接成语」换一个起点。";
+    return;
+  }
+  box.innerHTML = "首字是「<b>" + last + "</b>」的可接成语（共 " + list.length + " 个）：<br>" + list.join("　");
+}
+function hint(){
+  const pool = IDIOMS.filter(x => used.indexOf(x) < 0);
+  if(!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const tip = document.getElementById("tip");
+  tip.innerText = "提示：可以接「" + pick + "」（它的首字是「" + pick[0] + "」）";
+  tip.style.color = "#1565c0";
+}
+
+render_candidates();
+</script>
+</body>
+</html>

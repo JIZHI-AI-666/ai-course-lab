@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1-W12（阶段项目二已完成：代码版智能体可演示 + 300 字选型反思 + 情绪标签 + W13 预习 + 开源贡献 C2）",
+  "scope": "W1-W13（W13 实验4定稿 + L1形象与降级 + M2边界 + W14预习 + 开源项目自选五件交付物已完成）",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -150,7 +150,42 @@
     "week12_低代码/evidence/作业环境截图_桌面全屏_20261207.png",
     "week12_低代码/evidence/情绪标签截图_01_鼓励.png",
     "week12_低代码/evidence/情绪标签截图_02_讲解.png",
-    "week12_低代码/evidence/情绪标签截图_03_纠错.png"
+    "week12_低代码/evidence/情绪标签截图_03_纠错.png",
+    "week13_小游戏/README.md",
+    "week13_小游戏/subject_game.html",
+    "week13_小游戏/走读笔记_54行源码.md",
+    "week13_小游戏/手工修改说明.md",
+    "week13_小游戏/迭代记录_三轮.md",
+    "week13_小游戏/M2_形象驱动服务边界.md",
+    "week13_小游戏/W14预习.md",
+    "week13_小游戏/assets/face_encourage.svg",
+    "week13_小游戏/assets/face_explain.svg",
+    "week13_小游戏/assets/face_correct.svg",
+    "week13_小游戏/versions/v1_基线_教师骨架.html",
+    "week13_小游戏/versions/v2_迭代一_能玩.html",
+    "week13_小游戏/versions/v3_迭代二_反馈感.html",
+    "week13_小游戏/W14预习素材/自绘教学图片_看图写话.png",
+    "week13_小游戏/W14预习素材/自编教学音频_成语朗读.wav",
+    "week13_小游戏/开源改造/README.md",
+    "week13_小游戏/开源改造/许可证核查表.md",
+    "week13_小游戏/开源改造/改造说明.md",
+    "week13_小游戏/开源改造/运行记录.md",
+    "week13_小游戏/开源改造/idiom_pinyin.py",
+    "week13_小游戏/开源改造/vendor/pypinyin_core_original.py",
+    "week13_小游戏/开源改造/vendor/LICENSE_pypinyin_MIT.txt",
+    "week13_小游戏/开源改造/evidence/原项目跑通输出.txt",
+    "week13_小游戏/开源改造/evidence/改造版运行输出.txt",
+    "week13_小游戏/开源改造/evidence/改动对照.diff",
+    "week13_小游戏/evidence/W13_截图_01_初始状态.png",
+    "week13_小游戏/evidence/W13_截图_02_空输入判定.png",
+    "week13_小游戏/evidence/W13_截图_03_短词判定.png",
+    "week13_小游戏/evidence/W13_截图_04_首字错误_纠错表情.png",
+    "week13_小游戏/evidence/W13_截图_05_接对一次_讲解表情.png",
+    "week13_小游戏/evidence/W13_截图_06_重复成语被拦.png",
+    "week13_小游戏/evidence/W13_截图_07_情绪标签_鼓励表情.png",
+    "week13_小游戏/evidence/W13_截图_08_连击计分.png",
+    "week13_小游戏/evidence/W13_截图_09_降级演示_L0纯文本气泡.png",
+    "week13_小游戏/evidence/W13_截图_10_降级恢复_L1形象.png"
   ],
   "identical_copies": [
     [
@@ -164,6 +199,8 @@
     "第一、二周原始要求补充核对",
     "历史截图与聊天中的密钥安全个人确认",
     "W12 智能体需教师本机复跑：python week12_低代码/subject_tutor.py（本机 Ollama qwen2.5:1.5b），核对三段式、课文例句、需教师复核标注与情绪标签；Coze 平台侧智能体为 W12 预习阶段留档，教师需登录扣子空间核验",
-    "开源贡献 C2 未向上游提交（本机无 GitHub 写凭据），issue 成稿与本机复现脚本在 week12_低代码/开源贡献记录.md 与 repro_openai_local_no_key.py，提交动作需本人执行"
+    "开源贡献 C2 未向上游提交（本机无 GitHub 写凭据），issue 成稿与本机复现脚本在 week12_低代码/开源贡献记录.md 与 repro_openai_local_no_key.py，提交动作需本人执行",
+    "W13 实验4：双击 week13_小游戏/subject_game.html 现场演示四条判定、三类表情与 L0 降级；教师需登录 GitHub 核验远端 commit 与 week13_小游戏/ 文件",
+    "W14 密钥：本机未配置 DASHSCOPE_API_KEY / OPENAI_API_KEY，multimodal.py 云端调用未在预习阶段实测，课上用本人申请的密钥现跑（见 week13_小游戏/W14预习.md）"
   ]
 }

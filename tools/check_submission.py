@@ -157,6 +157,57 @@ def main():
     check('smolagents' in contrib,'W12 开源贡献记录未指明目标仓库')
     check('smolagents/issues' in contrib or 'issues/' in contrib,'W12 开源贡献记录缺 issue 链接')
     check((w12/'repro_openai_local_no_key.py').is_file(),'W12 缺开源贡献复现脚本')
+
+    # ===== W13 实验4 / L1 形象 / M2 边界 / W14 预习 / 开源改造 =====
+    w13=ROOT/'week13_小游戏'
+    game_html=(w13/'subject_game.html').read_text(encoding='utf-8')
+    check('w[0] === last' in game_html,'W13 接龙核心判定被改动')
+    for gate in ['请输入一个成语','成语一般为 4 个字，请检查','这个成语已经用过啦','首字应为']:
+        check(gate in game_html,f'W13 四道判定闸缺：{gate}')
+    check('face_onerror' in game_html and 'simulateDegrade' in game_html,'W13 缺降级与恢复逻辑')
+    check('pick_emotion' in game_html and 'EMOTION_MAP' in game_html,'W13 缺情绪标签映射')
+    check('fetch(' not in game_html and 'XMLHttpRequest' not in game_html,'W13 单文件引入了联网请求')
+    for tag in ['assets/face_encourage.svg','assets/face_explain.svg','assets/face_correct.svg']:
+        check(tag in game_html,f'W13 未引用形象素材：{tag}')
+    walk=(w13/'走读笔记_54行源码.md').read_text(encoding='utf-8')
+    for seg in ['HTML 结构','CSS 样式','JS 逻辑','w[0] === last']:
+        check(seg in walk,f'W13 走读笔记缺三段定位或核心判定：{seg}')
+    mods=(w13/'手工修改说明.md').read_text(encoding='utf-8')
+    for seg in ['结构段','样式段','逻辑段','判定段']:
+        check(seg in mods,f'W13 手工修改说明未覆盖：{seg}')
+    iters=(w13/'迭代记录_三轮.md').read_text(encoding='utf-8')
+    for r in ['第 1 轮','第 2 轮','第 3 轮','目标','改动','结果']:
+        check(r in iters,f'W13 迭代记录缺三要素或轮次：{r}')
+    for v in ['v1_基线_教师骨架.html','v2_迭代一_能玩.html','v3_迭代二_反馈感.html']:
+        check((w13/'versions'/v).is_file(),'W13 缺迭代版本：'+v)
+    check(len((w13/'versions'/'v1_基线_教师骨架.html').read_text(encoding='utf-8').splitlines())==54,
+          'W13 v1 基线不是 54 行原文')
+    shot_names=['01_初始状态','02_空输入判定','03_短词判定','04_首字错误_纠错表情',
+                '05_接对一次_讲解表情','06_重复成语被拦','07_情绪标签_鼓励表情',
+                '08_连击计分','09_降级演示_L0纯文本气泡','10_降级恢复_L1形象']
+    for s in shot_names:
+        shot=w13/'evidence'/f'W13_截图_{s}.png'
+        check(shot.is_file() and shot.stat().st_size>10000,f'W13 证据截图缺失或过小：{s}')
+    m2=(w13/'M2_形象驱动服务边界.md').read_text(encoding='utf-8')
+    for k in ['输入','输出','降级','L0','纯文本气泡']:
+        check(k in m2,f'W13 M2 服务边界说明缺：{k}')
+    pre=(w13/'W14预习.md').read_text(encoding='utf-8')
+    for k in ['multimodal.py','DASHSCOPE_API_KEY','自绘教学图片','自编教学音频','均未设置']:
+        check(k in pre,f'W13 W14预习记录缺：{k}')
+    check((ROOT/'.env.example').read_text(encoding='utf-8').count('your_')>=3,'缺 W14 密钥占位键')
+    oss=w13/'开源改造'
+    for f in ['README.md','许可证核查表.md','改造说明.md','运行记录.md','idiom_pinyin.py']:
+        check((oss/f).is_file(),'W13 开源改造缺交付物：'+f)
+    lic=(oss/'许可证核查表.md').read_text(encoding='utf-8')
+    for k in ['代码许可','数据或模型许可','MIT','CC BY-SA','pinyin-data']:
+        check(k in lic,f'W13 许可证核查表缺：{k}')
+    fork=(oss/'idiom_pinyin.py').read_text(encoding='utf-8')
+    for k in ['[改造 A]','[改造 B]','[改造 C]','[改造 D]','teaching=False']:
+        check(k in fork,f'W13 改造版缺源码改动标记：{k}')
+    outs=(oss/'evidence'/'改造版运行输出.txt').read_text(encoding='utf-8')
+    check('登记条数： 8' in outs and '[非汉字:' in outs,'W13 改造版运行输出未体现改动生效')
+    check('86 insertions(+)' in (oss/'evidence'/'改动对照.diff').read_text(encoding='utf-8'),
+          'W13 改动对照 diff 摘要异常')
     if errors:
         print('\n'.join('FAIL '+e for e in errors))
         print(f'{len(errors)} failures / {checks} checks')
