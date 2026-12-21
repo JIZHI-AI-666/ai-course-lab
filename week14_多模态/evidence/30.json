@@ -1,0 +1,272 @@
+[
+  {
+    "round": 6,
+    "log": [
+      "#7  VAD 检测到新语音 · 已停播，旧轮失效 · 0.80 ms",
+      "#6  TTS · Tingting 开始播放 496 ms",
+      "#6  Vosk · 11.54 s 音频 → 上屏 1067 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 8,
+    "log": [
+      "#9  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#8  TTS · Tingting 开始播放 511 ms",
+      "#8  Vosk · 11.54 s 音频 → 上屏 1115 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 10,
+    "log": [
+      "#11  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#10  TTS · Tingting 开始播放 503 ms",
+      "#10  Vosk · 11.54 s 音频 → 上屏 1095 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 12,
+    "log": [
+      "#13  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#12  TTS · Tingting 开始播放 499 ms",
+      "#12  Vosk · 11.54 s 音频 → 上屏 1091 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 14,
+    "log": [
+      "#15  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#14  TTS · Tingting 开始播放 507 ms",
+      "#14  Vosk · 11.54 s 音频 → 上屏 1086 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 16,
+    "log": [
+      "#17  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#16  TTS · Tingting 开始播放 485 ms",
+      "#16  Vosk · 11.54 s 音频 → 上屏 1108 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 18,
+    "log": [
+      "#19  VAD 检测到新语音 · 已停播，旧轮失效 · 0.90 ms",
+      "#18  TTS · Tingting 开始播放 446 ms",
+      "#18  Vosk · 11.54 s 音频 → 上屏 1092 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 20,
+    "log": [
+      "#21  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#20  TTS · Tingting 开始播放 459 ms",
+      "#20  Vosk · 11.54 s 音频 → 上屏 1100 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 22,
+    "log": [
+      "#23  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#22  TTS · Tingting 开始播放 496 ms",
+      "#22  Vosk · 11.54 s 音频 → 上屏 1097 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 24,
+    "log": [
+      "#25  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#24  TTS · Tingting 开始播放 503 ms",
+      "#24  Vosk · 11.54 s 音频 → 上屏 1087 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 26,
+    "log": [
+      "#27  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#26  TTS · Tingting 开始播放 509 ms",
+      "#26  Vosk · 11.54 s 音频 → 上屏 1109 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 28,
+    "log": [
+      "#29  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#28  TTS · Tingting 开始播放 492 ms",
+      "#28  Vosk · 11.54 s 音频 → 上屏 1081 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 30,
+    "log": [
+      "#31  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#30  TTS · Tingting 开始播放 497 ms",
+      "#30  Vosk · 11.54 s 音频 → 上屏 1094 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 32,
+    "log": [
+      "#33  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#32  TTS · Tingting 开始播放 444 ms",
+      "#32  Vosk · 11.54 s 音频 → 上屏 1088 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 34,
+    "log": [
+      "#35  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#34  TTS · Tingting 开始播放 502 ms",
+      "#34  Vosk · 11.54 s 音频 → 上屏 1111 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 36,
+    "log": [
+      "#37  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#36  TTS · Tingting 开始播放 458 ms",
+      "#36  Vosk · 11.54 s 音频 → 上屏 1103 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 38,
+    "log": [
+      "#39  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#38  TTS · Tingting 开始播放 495 ms",
+      "#38  Vosk · 11.54 s 音频 → 上屏 1114 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 40,
+    "log": [
+      "#41  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#40  TTS · Tingting 开始播放 484 ms",
+      "#40  Vosk · 11.54 s 音频 → 上屏 1080 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 42,
+    "log": [
+      "#43  VAD 检测到新语音 · 已停播，旧轮失效 · 1.00 ms",
+      "#42  TTS · Tingting 开始播放 481 ms",
+      "#42  Vosk · 11.54 s 音频 → 上屏 1114 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 44,
+    "log": [
+      "#45  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#44  TTS · Tingting 开始播放 501 ms",
+      "#44  Vosk · 11.54 s 音频 → 上屏 1179 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 46,
+    "log": [
+      "#47  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#46  TTS · Tingting 开始播放 507 ms",
+      "#46  Vosk · 11.54 s 音频 → 上屏 1106 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 48,
+    "log": [
+      "#49  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#48  TTS · Tingting 开始播放 495 ms",
+      "#48  Vosk · 11.54 s 音频 → 上屏 1095 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 50,
+    "log": [
+      "#51  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#50  TTS · Tingting 开始播放 512 ms",
+      "#50  Vosk · 11.54 s 音频 → 上屏 1095 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 52,
+    "log": [
+      "#53  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#52  TTS · Tingting 开始播放 496 ms",
+      "#52  Vosk · 11.54 s 音频 → 上屏 1099 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 54,
+    "log": [
+      "#55  VAD 检测到新语音 · 已停播，旧轮失效 · 0.60 ms",
+      "#54  TTS · Tingting 开始播放 977 ms",
+      "#54  Vosk · 11.54 s 音频 → 上屏 1109 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 56,
+    "log": [
+      "#57  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#56  TTS · Tingting 开始播放 493 ms",
+      "#56  Vosk · 11.54 s 音频 → 上屏 1104 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 58,
+    "log": [
+      "#59  VAD 检测到新语音 · 已停播，旧轮失效 · 0.50 ms",
+      "#58  TTS · Tingting 开始播放 507 ms",
+      "#58  Vosk · 11.54 s 音频 → 上屏 1103 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 60,
+    "log": [
+      "#61  VAD 检测到新语音 · 已停播，旧轮失效 · 0.90 ms",
+      "#60  TTS · Tingting 开始播放 503 ms",
+      "#60  Vosk · 11.54 s 音频 → 上屏 1126 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 62,
+    "log": [
+      "#63  VAD 检测到新语音 · 已停播，旧轮失效 · 0.30 ms",
+      "#62  TTS · Tingting 开始播放 495 ms",
+      "#62  Vosk · 11.54 s 音频 → 上屏 1095 ms"
+    ],
+    "stopped": true
+  },
+  {
+    "round": 64,
+    "log": [
+      "#65  VAD 检测到新语音 · 已停播，旧轮失效 · 0.70 ms",
+      "#64  TTS · Tingting 开始播放 494 ms",
+      "#64  Vosk · 11.54 s 音频 → 上屏 1107 ms"
+    ],
+    "stopped": true
+  }
+]

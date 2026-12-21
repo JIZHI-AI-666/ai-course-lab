@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>周末计划 · 口语工作室</title>
+<style>
+body{background:#f4f3ed;color:#163f42;font:17px/1.65 system-ui;margin:4vh auto;width:min(1140px,94%)}header,main{display:flex;gap:22px;align-items:center;justify-content:space-between}main{align-items:stretch}section{padding:26px;border:1px solid #dedfd5;border-radius:20px;background:white;flex:1;min-width:0}h1,h2{margin:0 0 14px}h2{font-size:21px}small{font-weight:bold;color:#966126;letter-spacing:2px}img,audio{width:100%}button{padding:11px 16px;border:0;background:#14645d;color:white;border-radius:9px;font:bold 15px system-ui;cursor:pointer;margin:3px}button:last-child{background:#95422d}pre{white-space:pre-wrap;font:inherit}#cards{color:#8f461e;font-weight:600;background:#fff4dd;padding:10px}#state{background:#d9efe8;padding:8px 16px;border-radius:14px}#log{font:15px/1.7 monospace;color:#30665e}#task{font-size:16px} @media(max-width:760px){main{display:block}}
+</style>
+<header><div><small>国际中文　/　口语工作室　 v2.0</small><h1>星期六，你先做什么？</h1></div><b id="state">等待练习</b></header>
+<main><section><h2>01　看图 · 用顺序词讲述</h2><img src="/pic" alt="周末学习计划"><pre id="task"></pre></section>
+<section><h2>02　听说 · 回听与核对</h2>
+<audio id="sample" controls src="/sample"></audio>
+<div><button id="demo">识别示例</button><button id="mic">开启麦克风</button><button id="read">朗读点评</button><button id="stop">停止</button></div>
+<p id="raw">点击识别示例，查看 Vosk 本地转写。</p><pre id="cards">注音提示仅供回听，需教师复核。</pre>
+<div id="clips"></div><b>复述建议</b><p id="feedback"></p>
+<audio id="player" controls></audio><pre id="log"></pre>
+<small>本地识别 · 请戴耳机，练习结束后关闭麦克风</small></section></main>
+<script>
+const $=id=>document.getElementById(id), player=$('player'), now=()=>performance.now()
+let turn=0, req, url, ctx, stream, chunks=[], quiet=0, active=false, history=[]
+function note(s){history.unshift('#'+turn+'  '+s);$('log').textContent=history.slice(0,5).join('\n')}
+let clipEnd=Infinity
+$('sample').ontimeupdate=()=>{if($('sample').currentTime>=clipEnd){$('sample').pause();clipEnd=Infinity}}
+function clips(words){
+ $('clips').replaceChildren()
+ for(const w of words.filter(w=>['在','教师','再','教室'].includes(w.word))){
+  const btn=document.createElement('button')
+  btn.textContent='回听「'+w.word+'」 '+w.start+' s'
+  btn.onclick=()=>{cancel('定位回听');clipEnd=w.end+.45;$('sample').currentTime=Math.max(0,w.start-.45);$('sample').play()}
+  $('clips').append(btn)
+ }
+}
+function cancel(reason){
+ clipEnd=Infinity
+ const t=now();turn++;req?.abort();player.pause();$('sample').pause()
+ player.removeAttribute('src');player.load();if(url)URL.revokeObjectURL(url)
+ $('state').textContent='等待输入';req=new AbortController()
+ const elapsed=now()-t
+ if(reason)note(reason+' · 已停播，旧轮失效 · '+elapsed.toFixed(2)+' ms')
+ return elapsed
+}
+function post(path,body){return fetch('/'+path,{method:'POST',headers:{'X-Lesson':'14'},body,signal:req.signal}).then(r=>{if(!r.ok)throw Error(r.status);return r})}
+function fail(e,id){if(id===turn){$('state').textContent='请重试';note(String(e))}}
+async function speak(id){
+ const t=now();$('state').textContent='合成中'
+ try{
+ const blob=await (await post('tts',$('feedback').textContent)).blob()
+ if(id!==turn)return
+ url=URL.createObjectURL(blob);player.src=url;await player.play()
+ if(id===turn){$('state').textContent='正在朗读';note('TTS · Tingting 开始播放 '+Math.round(now()-t)+' ms')}
+ }catch(e){fail(e,id)}
+}
+async function listen(pcm){
+ const id=turn,t=now();$('state').textContent='识别中'
+ try{
+ const r=await (await post(pcm?'listen':'example',pcm)).json()
+ if(id!==turn)return
+ clips(pcm?[]:r.words);$('raw').textContent=r.raw;$('cards').textContent=r.cards.join('\n')||'未匹配示例语境，请教师回听。'
+ $('feedback').textContent=r.feedback;note('Vosk · '+r.seconds+' s 音频 → 上屏 '+Math.round(now()-t)+' ms')
+ if(pcm){
+  $('state').textContent='生成点评'
+  try{
+   const reply=await (await post('feedback',new TextEncoder().encode(r.raw))).json()
+   if(id!==turn)return
+   if(reply.feedback){$('feedback').textContent=reply.feedback;note('本地点评 · Qwen2.5 1.5B')}
+  }catch(e){if(id!==turn)return;note('本地模型不可用，采用课堂提示')}
+ }
+ await speak(id)
+ }catch(e){fail(e,id)}
+}
+function frame(x){
+ let energy=0;for(const v of x)energy+=v*v
+ const voiced=Math.sqrt(energy/x.length)>.025
+ if(voiced&&!active){cancel('VAD 检测到新语音');active=true;$('state').textContent='正在听'}
+ if(!active)return
+ chunks.push(Int16Array.from(x,v=>Math.max(-1,Math.min(v,1))*32767))
+ quiet=voiced?0:quiet+x.length
+ if(quiet>=8000||chunks.length>=450){
+ const pcm=new Int16Array(chunks.length*x.length);chunks.forEach((a,i)=>pcm.set(a,i*x.length))
+ reset();listen(pcm)
+ }
+}
+function reset(){active=false;quiet=0;chunks=[]}
+$('mic').onclick=async()=>{
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;await ctx.close();reset();$('mic').textContent='开启麦克风';cancel();return}
+ try{
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true}})
+ ctx=new AudioContext({sampleRate:16000});await ctx.resume()
+ const p=ctx.createScriptProcessor(1024,1,1)
+ p.onaudioprocess=e=>frame(e.inputBuffer.getChannelData(0))
+ ctx.createMediaStreamSource(stream).connect(p);p.connect(ctx.destination)
+ $('mic').textContent='关闭麦克风'
+ }catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;fail(e,turn)}
+}
+$('demo').onclick=()=>{reset();cancel();listen()}
+$('stop').onclick=()=>{reset();cancel('手动停止')}
+$('read').onclick=()=>{reset();cancel();speak(turn)}
+player.onended=()=>{$('state').textContent='等待输入'}
+fetch('/task').then(r=>r.json()).then(r=>{$('task').textContent=r.task;$('feedback').textContent=r.feedback})
+</script></html>

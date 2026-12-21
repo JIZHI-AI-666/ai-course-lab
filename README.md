@@ -15,11 +15,11 @@
 | W7 | RAG 学科问答 | [运行与交付入口](week07_RAG/README.md)、[六组幻觉对照](week07_RAG/hallucination_log.md)、[第八周规划](week07_RAG/week08_plan.md) |
 | W8 | 阶段项目一 · 助手 v1.0 | [助手说明与四段式 README](week08_助手v1.0/README.md)、[assistant_v1.py](week08_助手v1.0/assistant_v1.py)、[演示记录](week08_助手v1.0/answer_log.md)、[5行流水线映射表](week08/rag_mapping.md)、[读数笔记](week08/read_notes.md)、[反思](week08/reflect.md)、[互评记录](week08/peer_review.md) |
 | W9 | 智能体原理 · 工具调用 | [周入口 README](week09_工具调用/README.md)、[tool_agent.py](week09_工具调用/tool_agent.py)（4 工具）、[3条调用轨迹记录](week09_工具调用/call_log.md)、[原始轨迹JSON](week09_工具调用/evidence/trace_run_20261116.json)、[作业1 失败案例会诊](week09_工具调用/作业1_失败案例会诊.md)、[作业2 第4个工具](week09_工具调用/作业2_第4个工具_课文难度评估.md)、[作业3 W10预习](week09_工具调用/作业3_W10预习_三句辨析.md)、[作业4 smolagents加分项](week09_工具调用/作业4_smolagents加分项.md) |
-
 | W10 | MCP 与会话协议 | [周入口](week10_MCP/README.md) |
 | W11 | 智能体架构与安全 | [本周入口](week11_智能体/README.md)、[注入实验记录](week11_智能体/注入实验记录.md)、[M1 定稿](week11_智能体/M1_会话协议定稿.md)、[一页备课单](week11_智能体/一页备课单.md) |
 | W12 | 低代码编排与阶段项目二 | [周入口](week12_低代码/README.md)、[代码版智能体](week12_低代码/subject_tutor.py)、[选型反思](week12_低代码/选型反思.md)、[情绪标签映射](week12_低代码/情绪标签映射.md) |
 | W13 | 学科小游戏与形象落地 | [周入口](week13_小游戏/README.md)、[可玩定稿](week13_小游戏/subject_game.html)、[走读笔记](week13_小游戏/走读笔记_54行源码.md)、[手工修改说明](week13_小游戏/手工修改说明.md)、[三轮迭代](week13_小游戏/迭代记录_三轮.md)、[M2 边界](week13_小游戏/M2_形象驱动服务边界.md)、[W14预习](week13_小游戏/W14预习.md)、[开源改造](week13_小游戏/开源改造/README.md) |
+| W14 | 看图说周末 · Capstone v2.0 | [运行入口](week14_多模态/README.md) · [实验记录](week14_多模态/multimodal_feature.md) · [语音验收](week14_多模态/M3.md) · [开源改造](week14_多模态/开源改造.md) · [贡献记录](week14_多模态/开源贡献记录.md) |
 
 [逐项验收索引](作业验收索引.md) · [文件清单](submission_manifest.json) · [自查结果](验收结果.md)
 

@@ -1,0 +1,5 @@
+pypinyin==0.55.0
+vosk==0.3.44
+openai>=1.66,<4
+python-dotenv>=1
+requests>=2.31

@@ -40,6 +40,14 @@ def load_phrases_dict(phrases_dict, style='default'):
     :param style: phrases_dict 参数值的拼音库风格. 支持 'default', 'tone2'
     :type phrases_dict: dict
     """
+    # [改造 A] W14 在写入全局词典前校验整个批次，避免失败后污染下一次练习。
+    for k, v in phrases_dict.items():
+        if (not isinstance(k, str) or not k or not isinstance(v, list)
+                or len(v) != len(k) or any(
+                    not isinstance(col, list) or not col or
+                    any(not isinstance(x, str) or not x.strip() for x in col)
+                    for col in v)):
+            raise ValueError('教学词库格式错误：%s' % k)
     if style == 'tone2':
         for k, value in phrases_dict.items():
             v = [
@@ -51,11 +59,6 @@ def load_phrases_dict(phrases_dict, style='default'):
         PHRASES_DICT.update(phrases_dict)
 
     mmseg.retrain(mmseg.seg)
-    # [改造 A] 原实现无返回值，教学层无法确认自定义词库是否真的登记成功。
-    # 现在返回本次登记的词条数，并在词条格式不合规时直接报错，避免静默失败。
-    for k, v in phrases_dict.items():
-        if not isinstance(v, list) or len(v) != len(k):
-            raise ValueError('教学词库格式错误：%s 的注音数应与字数一致' % k)
     return len(phrases_dict)
 
 

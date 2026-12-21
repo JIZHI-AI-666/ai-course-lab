@@ -1,0 +1,6 @@
+vosk-model-*/
+*.zip
+data/private/
+.env*
+node_modules/
+evidence/cloud.wav

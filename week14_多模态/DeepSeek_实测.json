@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-14",
+  "text_check": {
+    "http": 200,
+    "model": "deepseek-flash",
+    "reply": "OK"
+  },
+  "image_check": {
+    "http": 200,
+    "model": "deepseek-flash",
+    "message": "15:00 的活动是“练习书法”，地点是“教室”。\n\n**看图写话：**\n周末的中文学习计划非常充实。早上九点，我先去图书馆看书。中午十二点，我再和朋友去餐厅吃午饭。最后，下午三点我回到教室练习书法。这真是有意义的一天！",
+    "finish_reason": "stop"
+  }
+}

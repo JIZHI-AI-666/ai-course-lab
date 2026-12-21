@@ -9,7 +9,7 @@ from urllib.parse import unquote
 ROOT=Path(__file__).resolve().parents[1]
 
 # 需要按文本读取的后缀；其余（png/jpg 等）只校验存在与非空。
-TEXT_SUFFIXES={'.md','.txt','.py','.json','.csv','.html','.sh','.bat','.example',''}
+TEXT_SUFFIXES={'.md','.txt','.py','.json','.csv','.html','.sh','.cjs','.diff','.bat','.example',''}
 
 def main():
     manifest=json.loads((ROOT/'submission_manifest.json').read_text(encoding='utf-8'))
@@ -27,7 +27,9 @@ def main():
         # 二进制证据（截图等）只校验存在与非空，密钥扫描只对文本生效。
         if p.suffix.lower() in TEXT_SUFFIXES:
             content=p.read_text(encoding='utf-8')
-            check(not re.search(r'sk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9_-]{24,}',content),'疑似密钥：'+name)
+            # 公开模型名 vosk-model-small-cn-0.22 含 sk- 子串，只排除该完整名称。
+            scanned = re.sub(r'\bvosk-model-small-cn-0\.22\b', '', content)
+            check(not re.search(r'sk-[A-Za-z0-9_-]{16,}|Bearer\s+[A-Za-z0-9_-]{24,}',scanned),'疑似密钥：'+name)
             if p.suffix=='.md':
                 # 仅检查正文中的标准 Markdown 链接，跳过代码块和外部链接。
                 prose=re.sub(r'```.*?```','',content,flags=re.S)
@@ -208,6 +210,15 @@ def main():
     check('登记条数： 8' in outs and '[非汉字:' in outs,'W13 改造版运行输出未体现改动生效')
     check('86 insertions(+)' in (oss/'evidence'/'改动对照.diff').read_text(encoding='utf-8'),
           'W13 改动对照 diff 摘要异常')
+    w14 = ROOT/'week14_多模态'/'evidence'
+    trials = json.loads((w14/'30.json').read_text())
+    check(len(trials)==30 and all(t['stopped'] and float(t['log'][0].split()[-2]) < 300 for t in trials),
+          'W14 连续打断测试未通过')
+    for name in ('ASR','TTS','VAD','clip'):
+        check((w14/(name+'.png')).read_bytes().startswith(b'\x89PNG'), 'W14 截图格式错误 '+name)
+    raw = json.loads((w14/'asr.json').read_text())
+    reply = json.loads((w14/'cloud.json').read_text())
+    check(raw['raw']==reply['raw'] and len(raw['cards'])==2 and bool(reply['feedback']), 'W14 转写和点评核对失败')
     if errors:
         print('\n'.join('FAIL '+e for e in errors))
         print(f'{len(errors)} failures / {checks} checks')

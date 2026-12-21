@@ -1,0 +1,19 @@
+diff --git a/week13_小游戏/开源改造/idiom_pinyin.py b/week13_小游戏/开源改造/idiom_pinyin.py
+index f9db3ee..f1a7063 100644
+--- a/week13_小游戏/开源改造/idiom_pinyin.py
++++ b/week13_小游戏/开源改造/idiom_pinyin.py
+@@ -42,0 +43,8 @@ def load_phrases_dict(phrases_dict, style='default'):
++    # [改造 A] W14 在写入全局词典前校验整个批次，避免失败后污染下一次练习。
++    for k, v in phrases_dict.items():
++        if (not isinstance(k, str) or not k or not isinstance(v, list)
++                or len(v) != len(k) or any(
++                    not isinstance(col, list) or not col or
++                    any(not isinstance(x, str) or not x.strip() for x in col)
++                    for col in v)):
++            raise ValueError('教学词库格式错误：%s' % k)
+@@ -54,5 +61,0 @@ def load_phrases_dict(phrases_dict, style='default'):
+-    # [改造 A] 原实现无返回值，教学层无法确认自定义词库是否真的登记成功。
+-    # 现在返回本次登记的词条数，并在词条格式不合规时直接报错，避免静默失败。
+-    for k, v in phrases_dict.items():
+-        if not isinstance(v, list) or len(v) != len(k):
+-            raise ValueError('教学词库格式错误：%s 的注音数应与字数一致' % k)
