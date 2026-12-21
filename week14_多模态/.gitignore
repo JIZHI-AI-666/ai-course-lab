@@ -4,3 +4,4 @@ data/private/
 .env*
 node_modules/
 evidence/cloud.wav
+/qwen_result.json

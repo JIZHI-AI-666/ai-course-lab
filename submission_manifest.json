@@ -216,7 +216,9 @@
     "week14_多模态/verify.cjs",
     "week14_多模态/开源改造.md",
     "week14_多模态/开源贡献记录.md",
-    "week14_多模态/许可证核查表.md"
+    "week14_多模态/许可证核查表.md",
+    "week14_多模态/evidence/qwen_result.json",
+    "week14_多模态/qwen_w14.py"
   ],
   "identical_copies": [
     [

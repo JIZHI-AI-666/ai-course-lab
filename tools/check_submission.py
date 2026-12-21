@@ -211,6 +211,9 @@ def main():
     check('86 insertions(+)' in (oss/'evidence'/'改动对照.diff').read_text(encoding='utf-8'),
           'W13 改动对照 diff 摘要异常')
     w14 = ROOT/'week14_多模态'/'evidence'
+    qwen = json.loads((w14/'qwen_result.json').read_text())
+    check(qwen['audio']=='student_speech.wav' and qwen['raw']==(w14.parent/'data/audio_script.txt').read_text().strip(), '千问样例与原稿不一致')
+    check(qwen['asr']=='qwen3.8-omni-flash' and qwen['model']=='qwen-plus' and bool(qwen['feedback'].strip()), '千问模型或点评缺失')
     trials = json.loads((w14/'30.json').read_text())
     check(len(trials)==30 and all(t['stopped'] and float(t['log'][0].split()[-2]) < 300 for t in trials),
           'W14 连续打断测试未通过')

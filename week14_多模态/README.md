@@ -4,7 +4,7 @@
 
 |作业|交付入口|
 |---|---|
-|1 · 多模态|[接入记录、评分要点、反馈与授权](multimodal_feature.md) · [云端回包](evidence/cloud.json)|
+|1 · 多模态|[接入记录、评分要点、反馈与授权](multimodal_feature.md) · [图像题](evidence/cloud.json) · [千问单密钥转写与点评](evidence/qwen_result.json)|
 |2 · 语音|[M3 服务边界与测试](M3.md) · [ASR](evidence/ASR.png) · [朗读](evidence/TTS.png) · [打断](evidence/VAD.png)|
 |3 · Capstone|本页安装、启动、已知限制与作品盘点|
 |4 · 开源改造及组合创新|[五件交付物与复演](开源改造.md) · [许可核查](许可证核查表.md)|
@@ -39,7 +39,8 @@ python3 app.py
 打开 [本机课堂](http://127.0.0.1:8714)。点击「识别示例」运行识别并播放点评，点词卡回听。戴耳机开启麦克风，点击「朗读点评」，在播放中说一句新计划，观察状态回到「正在听」，静音半秒后看新转写。结束时关闭麦克风，终端按 Ctrl+C 退出。
 
 - 复验可执行 `bash check.sh` 和 `python3 lesson.py`。浏览器验收需另装 Node 与 Playwright，在服务运行时执行 `npm install --no-save --package-lock=false playwright && CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node verify.cjs`，会刷新截图和 30 轮记录。
-- 重新生成云端材料时，在环境中配置 DEEPSEEK_API_KEY，执行 `python3 cloud.py`。只有额外提供 OPENAI_API_KEY 并运行 `python3 cloud.py --voice` 才会把固定合成音交给云端 ASR 和 TTS，生成独立记录。两条命令会调用付费服务。禁止提交密钥和 .env。
+- 千问单密钥复验可运行 `python3 qwen_w14.py --workspace --dialog`，先输入北京业务空间的 OpenAI 兼容 Base URL，再在弹窗输入完整百炼密钥。也可从环境变量 DASHSCOPE_API_KEY 读取密钥，省略 --dialog。脚本会向百炼提交自编 WAV 和转写，最多三次调用，可能计费。复验结果写入本目录 qwen_result.json，保留 evidence 下的首次成功记录。
+- 重新生成云端材料时，在环境中配置 DEEPSEEK_API_KEY，执行 `python3 cloud.py`。该脚本只有额外提供 OPENAI_API_KEY 并运行 `python3 cloud.py --voice` 才会把固定合成音交给云端 ASR 和 TTS，生成独立记录。两条命令会调用付费服务。禁止提交密钥和 .env。
 
 ## 已知限制
 
