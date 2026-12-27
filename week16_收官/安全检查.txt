@@ -1,0 +1,24 @@
+2026-12-27　P4 预提交检查（基线 257f6d2）
+$ git status
+On branch w14
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	f25210111_刘静_CapstoneV2.0/
+	week15_部署/
+	week16_收官/
+	项目报告.md
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git log --all -- .env
+无输出。另用远端完整历史副本检查根目录及所有子目录。
+$ git rev-parse --is-shallow-repository
+false
+$ git log --all --oneline -- .env :(glob)**/.env
+无输出。此检查限文件名，不能排除其他文件的硬编码密钥。

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1-W14（多模态实验、语音 M3、Capstone 启动与开源改造）",
+  "scope": "W1–W16，Capstone 非路演版本，未发布最终标签",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -218,7 +218,32 @@
     "week14_多模态/开源贡献记录.md",
     "week14_多模态/许可证核查表.md",
     "week14_多模态/evidence/qwen_result.json",
-    "week14_多模态/qwen_w14.py"
+    "week14_多模态/qwen_w14.py",
+    "f25210111_刘静_CapstoneV2.0/README.md",
+    "week15_部署/README.md",
+    "week15_部署/app.py",
+    "week15_部署/evidence/P1.png",
+    "week15_部署/evidence/browser.txt",
+    "week15_部署/evidence/game.png",
+    "week15_部署/evidence/guard.png",
+    "week15_部署/evidence/manual.png",
+    "week15_部署/evidence/plan.png",
+    "week15_部署/evidence/rag.png",
+    "week15_部署/evidence/tests.txt",
+    "week15_部署/evidence/voice.png",
+    "week15_部署/evidence/weekend.png",
+    "week15_部署/evidence/words.png",
+    "week15_部署/evidence/writing.png",
+    "week15_部署/evidence/教案.md",
+    "week15_部署/requirements.txt",
+    "week15_部署/studio.py",
+    "week15_部署/test_studio.py",
+    "week15_部署/verify.cjs",
+    "week16_收官/安全检查.txt",
+    "week16_收官/开源贡献记录.md",
+    "week16_收官/预习验收.md",
+    "项目报告.md",
+    "验收结果.md"
   ],
   "identical_copies": [
     [

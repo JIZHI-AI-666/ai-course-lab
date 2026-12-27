@@ -1,0 +1,18 @@
+test_catalog (test_studio.Course.test_catalog) ... ok
+test_grade (test_studio.Course.test_grade) ... ok
+test_injection (test_studio.Course.test_injection) ... ok
+test_mcp (test_studio.Course.test_mcp) ... [12/27/26 23:09:04] INFO     Processing request of type            server.py:733
+                             CallToolRequest
+                    INFO     Processing request of type            server.py:733
+                             ListToolsRequest
+ok
+test_mode (test_studio.Course.test_mode) ... ok
+test_offline (test_studio.Course.test_offline) ... ok
+test_order (test_studio.Course.test_order) ... ok
+test_privacy (test_studio.Course.test_privacy) ... ok
+test_sources (test_studio.Course.test_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.425s
+
+OK
