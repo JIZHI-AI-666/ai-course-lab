@@ -4,3 +4,6 @@ requests>=2.31
 openai>=1.66,<4
 pypinyin==0.55.0
 mcp>=1.12,<2
+jieba==0.42.1
+setuptools<81
+defusedxml==0.7.1

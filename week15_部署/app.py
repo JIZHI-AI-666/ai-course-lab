@@ -3,10 +3,10 @@ import base64
 import os
 import streamlit as st
 import streamlit.components.v1 as components
-from studio import (ROOT, W14, LESSONS, PLAN, prepare, advance, words, select,
-                    feedback, export, weekend)
+from studio import ROOT, W14, PLAN, prepare, advance, words, export, weekend
 from planner_agent import SafetyError
-from subject_tutor import SafetyError as EssayError
+import classroom as room
+import reading as rd
 
 st.set_page_config(page_title='华文智伴 · 教师工作台', layout='wide', page_icon='📖')
 st.markdown('''<style>
@@ -22,23 +22,10 @@ h1,h2,h3{letter-spacing:.01em;color:#133e3a}
 .banner p{margin:6px 0 0;color:#e3eee5}
 </style>''',unsafe_allow_html=True)
 ss = st.session_state
-with st.sidebar:
-    st.markdown('### 华文智伴　·　2.0')
-    st.caption('国际中文教学　/　教师工作台')
-    page = st.radio('课堂环节',['备课设计','词汇与注音','写作反馈','看图与口语','成语接龙'])
-    st.divider()
-    lesson = st.text_input('课文名称','愚公移山',max_chars=30,key='title')
-    def switch(t):
-        ss.title = t
-    for t in LESSONS:
-        st.button('切换到《'+t+'》',on_click=switch,args=(t,),width='stretch')
-    level = st.select_slider('学习者等级',options=[3,4,5],value=4)
-    st.caption('仅使用自编或已授权材料。模型输出需教师复核。')
-try:
-    title = select(lesson)
-except ValueError as e:
-    st.warning(str(e))
-    st.stop()
+title,text,custom,level,goal,page,code = room.settings()
+summary,rows=words(title,level,text if custom else None)
+options=list(dict.fromkeys([r[0] for r in rows]+[w for w,_ in rd.candidates(text)]))
+defaults=[r[0] for r in rows if r[-1]=='预教'] or options[:3]
 
 def banner(name, detail):
     st.markdown(f'<div class="banner"><span>华文智伴　 /　 HSK {level}　 /　 {page}</span><br><b>{name}</b><p>{detail}</p></div>',unsafe_allow_html=True)
@@ -53,14 +40,25 @@ def show_step(state):
         st.error('生成失败。检查本机 Ollama 与模型，或云端权限和网络。可切换离线示范，系统不会自动提交到另一端。')
         st.stop()
 
-if page=='备课设计':
-    banner(f'《{title}》的 45 分钟课','从教材找依据，确定预教词，再安排课堂活动与出口练习。')
+if page=='教材管理':
+    banner('我的教材','用课堂短文建立新课，选定重点词，再生成练习。')
+    room.materials()
+elif page=='备课设计':
+    prefs=ss.setdefault('preferences',{}).setdefault((code,level),{})
+    times=[30,45,60,90]
+    minutes=st.sidebar.selectbox('课时（分钟）',times,index=times.index(prefs.get('minutes',45)),key='duration'+code+str(level))
+    banner(f'《{title}》 · {minutes} 分钟','从教材找依据，确定预教词，再安排课堂活动与出口练习。')
     left,right = st.columns([1.05,1.55],gap='large')
     with left, st.container(border=True):
         st.subheader('备课设置')
-        engine=st.radio('引擎',['本地优先','云端优先','离线示范'],horizontal=True)
-        rag=st.checkbox('启用知识库（RAG）',True)
-        auto=st.checkbox('自动执行四步',True)
+        engines=['本地优先','离线示范']+([] if custom else ['云端优先'])
+        engine=st.radio('引擎',engines,index=engines.index(prefs.get('engine',engines[0])),horizontal=True,key='engine'+code+str(level))
+        terms=st.multiselect('本课重点词 · 可增减',options,default=prefs.get('terms',defaults[:6]),max_selections=6,
+                             key=f'vocab{code}{level}')
+        st.caption('候选含分词结果，未收录词不标级。清空后按词频推荐。')
+        rag=st.checkbox('启用知识库（RAG）',prefs.get('rag',True),key='rag'+code+str(level))
+        auto=st.checkbox('自动执行四步',prefs.get('auto',True),key='auto'+code+str(level))
+        prefs.update(engine=engine,minutes=minutes,terms=terms,rag=rag,auto=auto)
         if engine=='云端优先':
             st.warning('发送课名、词语和选中的课程资料至 DeepSeek，可能计费。')
         elif engine=='离线示范':
@@ -69,15 +67,15 @@ if page=='备课设计':
             st.caption('本机 Ollama · qwen2.5:1.5b　无需云端密钥')
         run=st.button('生成备课方案',type='primary',width='stretch')
         st.divider()
-        st.markdown('**课堂短文 · 教学改写**')
-        st.write(LESSONS[title][0])
-        st.caption(words(title,level)[0])
+        st.markdown('**教师导入课文**' if custom else '**课堂短文 · 教学改写**')
+        st.text(text)
+        st.caption(summary+' 仅统计课程词表命中项，不能推断全文难度。' if custom else summary)
     with right:
-        signature=(title,level,engine,rag,auto)
+        signature=(code,level,engine,rag,auto,goal,minutes,tuple(terms))
         if run:
             ss.pop('plan',None)
             try:
-                ss.plan=prepare(title,level,rag,engine)
+                ss.plan=prepare(title,level,rag,engine,custom,goal,minutes,terms)
             except SafetyError:
                 st.error('资料触发安全检查，已停止。')
                 st.stop()
@@ -90,7 +88,7 @@ if page=='备课设计':
                         show_step(ss.plan)
         if 'plan' not in ss or ss.settings!=signature:
             st.subheader('本课流程')
-            for i,(h,detail) in enumerate(zip(PLAN,['对照课程词表，设计导入问题','确定可观察的学习成果','分配 45 分钟的教学活动','列出题干和参考答案']),1):
+            for i,(h,detail) in enumerate(zip(PLAN,['对照课程词表，设计导入问题','确定可观察的学习成果','按课时分配教学活动','列出题干和参考答案']),1):
                 with st.container(border=True):
                     st.markdown(f'**0{i}　{h}**')
                     st.caption(detail)
@@ -98,9 +96,9 @@ if page=='备课设计':
             state=ss.plan
             st.subheader('教案草稿 · 需教师复核')
             if state['refs']:
-                with st.expander('查看检索依据 · 4 段'):
+                with st.expander(f"查看检索依据 · {len(state['refs'])} 段"):
                     for ref in state['refs']:
-                        st.write(ref)
+                        st.text(ref)
             else:
                 st.caption('知识库已关闭，导入不引用检索片段。')
             n=len(state['steps'])
@@ -121,37 +119,38 @@ if page=='备课设计':
                                 st.warning('内容为空，已保留上一版。')
                 if 'final_text' in ss:
                     st.success('已应用修订，下载将使用修订版。')
+                sheet=title+' · '+goal+'\n\n'+text+'\n\n'+'\n\n'.join(f'{i}. {q}\n答：__________________' for i,q in enumerate(state['questions'],1))
+                st.download_button('下载学生练习单（不含答案）',sheet,title+'-练习单.txt','text/plain')
                 st.download_button('下载教案 Markdown',ss.get('final_text',export(state)),title+'-教案.md','text/markdown')
 elif page=='词汇与注音':
     banner(title,'调整左侧 HSK 等级，比较哪些词需要预教。')
-    summary,rows=words(title,level)
-    st.write(LESSONS[title][0])
+
+    st.text(text)
     st.info(summary)
-    st.table([dict(词语=w,拼音=p,释义=d,级别=l,建议=a) for w,p,d,l,a in rows])
+    if rows: st.table([dict(词语=w,拼音=p,释义=d,级别=l,建议=a) for w,p,d,l,a in rows])
     st.caption('W9 难度工具 · W3 课程词表 · pypinyin。专名和多音字请教师校读。')
     from studio import lookup
     import asyncio
-    term=st.selectbox('通过 W10 MCP 复查词级',[r[0] for r in rows])
+    other=[(w,n) for w,n in rd.candidates(text) if w not in {r[0] for r in rows}]
+    if other:
+        from pypinyin import lazy_pinyin, Style
+        with st.expander('未标级候选词 · 词频与注音',expanded=not bool(rows)):
+            st.table([dict(词语=w,拼音=' '.join(lazy_pinyin(w,style=Style.TONE)),文中次数=n) for w,n in other])
+    if not options:
+        st.info('未找到可自动提取的词，请教师人工选词。')
+        st.stop()
+    term=st.selectbox('通过 W10 MCP 复查词级',options)
     if st.button('查询词级'):
         try:
             st.success('MCP · '+asyncio.run(lookup(term)))
         except Exception:
             st.warning('MCP 服务不可用，请核对依赖。上表使用同一份本地课程词表。')
-elif page=='写作反馈':
-    banner(title,'写一段复述，检查连接词及先后顺序。只在本机做规则检查。')
-    default='因为大山挡住了出路，愚公决定移山。' if title=='愚公移山' else '我先去图书馆看书，最后去教室练习书法。'
-    essay=st.text_area('课堂习作 · 请勿输入真实学生信息',default,key='essay'+title,max_chars=500)
-    if st.button('检查复述',type='primary'):
-        try:
-            mood,notes=feedback(title,essay)
-            face={'鼓励':'encourage','纠错':'correct','讲解':'explain'}[mood]
-            st.image(str(ROOT/f'week13_小游戏/assets/face_{face}.svg'),width=84)
-            st.caption('课堂反馈 · '+mood+'　/　需教师复核')
-            for label,note in zip(['优点','问题','修改建议'],notes):
-                st.markdown('**'+label+'**')
-                st.write(note)
-        except (EssayError,ValueError) as e:
-            st.warning(str(e))
+elif page=='复述诊断':
+    banner(f'{title} · {goal}','先看表达形式，再核对原文。根据反馈改写，比较两次复述。')
+    room.practice(title,text,goal,level,code,custom)
+elif page=='学习记录':
+    banner('学习记录','保留每次复述与教师批注，供下一轮教学使用。')
+    room.progress(title,goal,level,code)
 elif page=='成语接龙':
     banner('愚公移山 · 成语接龙','固定拓展课。用上一个成语的尾字开头，试试“山高水长”。')
     game=ROOT/'week13_小游戏'

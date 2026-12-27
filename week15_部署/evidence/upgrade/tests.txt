@@ -1,0 +1,32 @@
+test_causal_swap (test_reading.Learning.test_causal_swap) ... ok
+test_empty_structure (test_reading.Learning.test_empty_structure) ... ok
+test_fabricated_quote (test_reading.Learning.test_fabricated_quote) ... ok
+test_flip_and_retest (test_reading.Learning.test_flip_and_retest) ... ok
+test_import_formats (test_reading.Learning.test_import_formats) ... ok
+test_new_material (test_reading.Learning.test_new_material) ... ok
+test_no_evidence (test_reading.Learning.test_no_evidence) ... ok
+test_no_model_when_flagged (test_reading.Learning.test_no_model_when_flagged) ... ok
+test_private_course (test_reading.Learning.test_private_course) ... ok
+test_reverse_negative (test_reading.Learning.test_reverse_negative) ... ok
+test_screening (test_reading.Learning.test_screening) ... ok
+test_target_vs_error (test_reading.Learning.test_target_vs_error) ... ok
+test_times (test_reading.Learning.test_times) ... ok
+test_unverified_analysis_removed (test_reading.Learning.test_unverified_analysis_removed) ... ok
+test_catalog (test_studio.Course.test_catalog) ... ok
+test_grade (test_studio.Course.test_grade) ... ok
+test_injection (test_studio.Course.test_injection) ... ok
+test_mcp (test_studio.Course.test_mcp) ... [12/27/26 23:42:03] INFO     Processing request of type            server.py:733
+                             CallToolRequest
+                    INFO     Processing request of type            server.py:733
+                             ListToolsRequest
+ok
+test_mode (test_studio.Course.test_mode) ... ok
+test_offline (test_studio.Course.test_offline) ... ok
+test_order (test_studio.Course.test_order) ... ok
+test_privacy (test_studio.Course.test_privacy) ... ok
+test_sources (test_studio.Course.test_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.693s
+
+OK
