@@ -5,7 +5,7 @@ body{background:#f4f3ed;color:#163f42;font:17px/1.65 system-ui;margin:4vh auto;w
 <header><div><small>国际中文　/　口语工作室　 v2.0</small><h1>星期六，你先做什么？</h1></div><b id="state">等待练习</b></header>
 <main><section><h2>01　看图 · 用顺序词讲述</h2><img src="/pic" alt="周末学习计划"><pre id="task"></pre></section>
 <section><h2>02　听说 · 回听与核对</h2>
-<audio id="sample" controls src="/sample"></audio>
+<audio id="sample" controls></audio>
 <div><button id="demo">识别示例</button><button id="mic">开启麦克风</button><button id="read">朗读点评</button><button id="stop">停止</button></div>
 <p id="raw">点击识别示例，查看 Vosk 本地转写。</p><pre id="cards">注音提示仅供回听，需教师复核。</pre>
 <div id="clips"></div><b>复述建议</b><p id="feedback"></p>
@@ -16,13 +16,29 @@ const $=id=>document.getElementById(id), player=$('player'), now=()=>performance
 let turn=0, req, url, ctx, stream, chunks=[], quiet=0, active=false, history=[]
 function note(s){history.unshift('#'+turn+'  '+s);$('log').textContent=history.slice(0,5).join('\n')}
 let clipEnd=Infinity
+// 本地短录音加载为可定位的 Blob，避免无 Range 的 HTTP 响应从零重播。
+const sampleReady=fetch('/sample').then(r=>{if(!r.ok)throw Error('示例加载失败');return r.blob()})
+ .then(blob=>new Promise((resolve,reject)=>{
+  const a=$('sample')
+  a.onloadedmetadata=()=>resolve(true)
+  a.onerror=()=>reject(Error('示例不可播放'))
+  a.src=URL.createObjectURL(blob)
+ })).catch(()=>false)
 $('sample').ontimeupdate=()=>{if($('sample').currentTime>=clipEnd){$('sample').pause();clipEnd=Infinity}}
 function clips(words){
  $('clips').replaceChildren()
  for(const w of words.filter(w=>['在','教师','再','教室'].includes(w.word))){
   const btn=document.createElement('button')
   btn.textContent='回听「'+w.word+'」 '+w.start+' s'
-  btn.onclick=()=>{cancel('定位回听');clipEnd=w.end+.45;$('sample').currentTime=Math.max(0,w.start-.45);$('sample').play()}
+  btn.onclick=async()=>{
+   cancel('定位回听')
+   const id=turn
+   if(!await sampleReady)return fail(Error('请重新加载示例'),id)
+   if(id!==turn)return
+   clipEnd=w.end+.45
+   $('sample').currentTime=Math.max(0,w.start-.45)
+   try{await $('sample').play()}catch(e){fail(e,id)}
+  }
   $('clips').append(btn)
  }
 }

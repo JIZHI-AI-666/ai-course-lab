@@ -147,7 +147,6 @@
     "week12_低代码/evidence/W13试玩截图_04_重复成语被拦.png",
     "week12_低代码/evidence/W13试玩截图_05_最终得分.png",
     "week12_低代码/shoot_emotion.sh",
-    "week12_低代码/evidence/作业环境截图_桌面全屏_20261207.png",
     "week12_低代码/evidence/情绪标签截图_01_鼓励.png",
     "week12_低代码/evidence/情绪标签截图_02_讲解.png",
     "week12_低代码/evidence/情绪标签截图_03_纠错.png",
@@ -272,7 +271,30 @@
     "f25210111_刘静_CapstoneV2.0/demo.mp4",
     "f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx",
     "f25210111_刘静_CapstoneV2.0/守株待兔_复测记录.txt",
-    "f25210111_刘静_CapstoneV2.0/守株待兔_学生练习单.txt"
+    "f25210111_刘静_CapstoneV2.0/守株待兔_学生练习单.txt",
+    "week05_本地部署/results/本机连接复验.json",
+    "week05_本地部署/verify_local.py",
+    "week08/citation_check.py",
+    "week08/verify_local.py",
+    "week08/引用复验.txt",
+    "week08/本地问答.json",
+    "week09_工具调用/evidence/retrieve_trace.json",
+    "week09_工具调用/verify_retrieve.py",
+    "week13_小游戏/开源改造/evidence/运行实录.png",
+    "week13_小游戏/开源改造/evidence/运行实录.txt",
+    "week15_部署/board.html",
+    "week15_部署/board.py",
+    "week15_部署/evidence/bonus/tests.txt",
+    "week15_部署/evidence/bonus/双端复测.png",
+    "week15_部署/evidence/bonus/回听.json",
+    "week15_部署/evidence/bonus/定位回听.mp4",
+    "week15_部署/evidence/bonus/逐词回听.png",
+    "week15_部署/test_board.py",
+    "week15_部署/verify_bonus.cjs",
+    "启动华文智伴.bat",
+    "启动华文智伴.command",
+    "启动华文智伴.py",
+    "扩展复验.md"
   ],
   "identical_copies": [
     [
@@ -286,8 +308,8 @@
     "第一、二周原始要求补充核对",
     "历史截图与聊天中的密钥安全个人确认",
     "W12 智能体需教师本机复跑：python week12_低代码/subject_tutor.py（本机 Ollama qwen2.5:1.5b），核对三段式、课文例句、需教师复核标注与情绪标签；Coze 平台侧智能体为 W12 预习阶段留档，教师需登录扣子空间核验",
-    "开源贡献 C2 未向上游提交（本机无 GitHub 写凭据），issue 成稿与本机复现脚本在 week12_低代码/开源贡献记录.md 与 repro_openai_local_no_key.py，提交动作需本人执行",
     "W13 实验4：双击 week13_小游戏/subject_game.html 现场演示四条判定、三类表情与 L0 降级；教师需登录 GitHub 核验远端 commit 与 week13_小游戏/ 文件",
-    "W14 密钥：本机未配置 DASHSCOPE_API_KEY / OPENAI_API_KEY，multimodal.py 云端调用未在预习阶段实测，课上用本人申请的密钥现跑（见 week13_小游戏/W14预习.md）"
+    "W14 已归档千问转写及点评。现场如复跑云端，先核对权限与费用。",
+    "核对上游 PR #418、Issue #3634 状态及教师补计口径。"
   ]
 }

@@ -25,11 +25,38 @@ def settings():
         st.divider()
         page=st.radio('教学环节',['备课设计','教材管理','词汇与注音','复述诊断','学习记录','看图与口语','成语接龙'],key='module')
         st.caption('教材与复述保存在当前会话。刷新前请下载需要保留的内容。')
+        from board import Screen, interfaces
+        with st.expander('课堂投屏 · 只读同步'):
+            screen=ss.get('screen')
+            if screen and screen.active():
+                st.caption('仅向可信设备分享下方临时链接。关闭网页不会立即停用，离开前请结束投屏。')
+                st.code(screen.url, language=None)
+                if st.button('结束投屏'):
+                    screen.stop()
+                    ss.pop('screen',None)
+                    st.rerun()
+            else:
+                st.caption('仅同步轮次和诊断标签。默认限本机，15 分钟后失效。局域网使用明文 HTTP，只在可信网络展示匿名练习。')
+                host=st.text_input('本机 IPv4 地址',value='127.0.0.1')
+                choices=interfaces()[1:]
+                if choices:
+                    st.caption('可用的局域网地址：'+'、'.join(choices))
+                if st.button('开启只读投屏'):
+                    try:
+                        ss.screen=Screen(host.strip())
+                        st.rerun()
+                    except (ValueError,OSError):
+                        st.error('请填写本机的私有 IPv4 地址或 127.0.0.1。')
         if st.button('清空本次课堂数据'):
+            if ss.get('screen'):
+                ss.screen.stop()
             epoch=ss.epoch+1
             ss.clear()
             ss.epoch=epoch
             st.rerun()
+    if ss.get('screen'):
+        group=f'{ss.epoch}-{code}-{goal}-{level}'
+        ss.screen.update(group,ss.history.get(group,[]))
     return name,text,custom,level,goal,page,code
 
 

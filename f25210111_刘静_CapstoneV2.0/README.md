@@ -8,12 +8,16 @@
 
 ## 期末六件交付物
 
-1. [v2.0 发布页](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0) · [完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/tags/v2.0.zip) · [应用入口](../week15_部署/app.py)
+1. [v2.0 发布页](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0) · [完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/heads/main.zip) · [应用入口](../week15_部署/app.py)
 2. [安装、启动与已知限制](../README.md#安装)
 3. [百度网盘观看教学实录](https://pan.baidu.com/s/1H6VFZ0WagDrKM6AKBkutHQ?pwd=9anu)（提取码 `9anu`） · [GitHub 备用下载](https://raw.githubusercontent.com/JIZHI-AI-666/ai-course-lab/main/f25210111_刘静_CapstoneV2.0/demo.mp4)，1 分 52 秒，合成旁白，使用模拟学习数据。
 4. [项目报告与 AI 使用披露](../项目报告.md)
 5. [现场路演材料 · 五页 PPT](华文智伴_现场路演.pptx)
 6. [开源贡献记录 C1–C4](../week16_收官/开源贡献记录.md)
+
+## 课堂扩展
+
+[下载 main 完整版](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/heads/main.zip) 后从根目录启动。录屏与正式标签保留原版。main 新增匿名投屏和离线逐词回听。语音识别把“教室”写成“教师”时，单看转写容易误判学生。Vosk 定位原音，pypinyin 对比声调，教师可以回听后再决定是否纠正。[组合实录、贡献与教学边界](../扩展复验.md)
 
 ## 现场操作与复现
 

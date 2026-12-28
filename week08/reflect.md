@@ -1,5 +1,7 @@
 # 第 8 周反思（reflect.md）
 
+后续验证见[期末补测](README.md)。原文称已计算 invalid_citations，经核对当时 answer_details 仅保存来源。当前版加入编号检查，保留语料签名隔离。
+
 写于 2026-11-11。对照 LangChain 官方 2-Step RAG 文档与 llm-universe C3/C4，回答任务单三个问题。
 
 ## ① 我的 rag_qa.py 与官方 2-Step RAG 差在哪一步？是没做、还是做法不同？

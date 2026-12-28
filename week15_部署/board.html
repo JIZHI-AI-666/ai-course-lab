@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>华文智伴 · 课堂投屏</title>
+<style>
+body{margin:0;background:#0b1824;color:#edf4f5;font:clamp(18px,2.5vw,35px)/1.65 system-ui}
+main{padding:8vh 8vw}header{font-size:.72em;color:#76efbc}h1{font-size:1.8em}
+strong{display:block;font-size:1.5em;color:#76efbc}footer{margin-top:10vh;color:#aac6cd;font-size:.65em}
+</style><main><header>华文智伴　/　课堂投屏</header>
+<h1 id="turn">连接中</h1><div id="form"></div><strong id="fact"></strong><div id="before"></div>
+<footer id="status" role="status"></footer></main>
+<script>
+const key=location.hash.slice(1), put=(id,t)=>document.getElementById(id).textContent=t;
+let last=-1;
+async function refresh(){
+ try{
+  const res=await fetch('/state',{headers:{Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(4000)});
+  if(!res.ok)throw Error();
+  const x=await res.json();
+  if(x.seq>=last){
+   last=x.seq;
+   put('turn',x.round?'第 '+x.round+' 次复述':'等待课堂练习');
+   put('form',x.form?'句式　'+x.form:'');put('fact',x.fact||'');
+   put('before',x.previous?'上一次　'+x.previous:'');
+   put('status','已同步　#'+last+'　·　仅供讨论，教师复核后使用');
+  }
+ }catch(e){
+  put('turn','未连接');['form','fact','before'].forEach(id=>put(id,''));
+  put('status','正在重连。如教师已结束投屏，请关闭本页。');
+ }
+ setTimeout(refresh,1200)
+}
+refresh()
+</script></html>

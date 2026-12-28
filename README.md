@@ -2,7 +2,7 @@
 
 **刘静 · f25210111 · 407P1122**　[期末作品入口](f25210111_刘静_CapstoneV2.0/README.md) · [项目报告](项目报告.md) · [预习与六件盘点](week16_收官/预习验收.md) · [贡献记录](week16_收官/开源贡献记录.md)
 
-[百度网盘观看教学实录](https://pan.baidu.com/s/1H6VFZ0WagDrKM6AKBkutHQ?pwd=9anu)（提取码 `9anu`） · [GitHub 备用下载 · 1 分 52 秒](https://raw.githubusercontent.com/JIZHI-AI-666/ai-course-lab/main/f25210111_刘静_CapstoneV2.0/demo.mp4) · [现场路演 PPT](f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx) · [下载完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/tags/v2.0.zip) · [Release v2.0](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0)
+[百度网盘观看教学实录](https://pan.baidu.com/s/1H6VFZ0WagDrKM6AKBkutHQ?pwd=9anu)（提取码 `9anu`） · [GitHub 备用下载 · 1 分 52 秒](https://raw.githubusercontent.com/JIZHI-AI-666/ai-course-lab/main/f25210111_刘静_CapstoneV2.0/demo.mp4) · [现场路演 PPT](f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx) · [下载完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/heads/main.zip) · [Release v2.0](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0)
 
 视频采用合成旁白和模拟复述，记录本机离线模式的实际操作。00:12 导入《守株待兔》，00:44 进入复述，00:55 发现因果倒置，01:15 教师批注，01:35 查看两稿。若浏览器没有直接播放，请下载 MP4 打开。
 
@@ -13,6 +13,12 @@
 ![因果顺序核对](week15_部署/evidence/upgrade/causal.png)
 
 ## 安装
+
+**换电脑用**　[下载 main 完整压缩包](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/heads/main.zip)，完整解压到可写目录，安装 Python 3.12。Mac 双击 [启动华文智伴.command](启动华文智伴.command)，Windows 安装 Python Launcher 后双击 [启动华文智伴.bat](启动华文智伴.bat)。也可在根目录用 Mac 的 `python3.12 启动华文智伴.py` 或 Windows 的 `py -3.12 启动华文智伴.py`。首次联网安装，后续可离线示范。不要复制其他电脑的 .venv。保持终端打开，按 Ctrl+C 结束。Windows 启动脚本尚未实机验证。
+
+**无需账号试用**　默认「离线示范」。选「复述诊断」检查默认句，删去“没有”再提交。侧栏可开启只读投屏。教师端仅限本机，第二台设备只看匿名标签。[投屏步骤、逐词回听与历周扩展](扩展复验.md) · [回听演示短片](week15_部署/evidence/bonus/定位回听.mp4)。v2.0 标签保留发布时快照，以上增补在 main。
+
+**手动安装**
 
 从仓库根目录运行。测试环境为 macOS、Python 3.12。基础版无需 API Key。
 
@@ -64,12 +70,12 @@ python -m streamlit run week15_部署/app.py --server.address 127.0.0.1
 | W6 | 双引擎封装 | [代码与运行入口](week06_双引擎/README.md)、[五组边界测试](week06_双引擎/week06_test_log.md)、[RAG学科文本](week06_双引擎/学科文本_预习RAG.md) |
 | W7 | RAG 学科问答 | [运行与交付入口](week07_RAG/README.md)、[六组幻觉对照](week07_RAG/hallucination_log.md)、[第八周规划](week07_RAG/week08_plan.md) |
 | W8 | 阶段项目一 · 助手 v1.0 | [助手说明与四段式 README](week08_助手v1.0/README.md)、[assistant_v1.py](week08_助手v1.0/assistant_v1.py)、[演示记录](week08_助手v1.0/answer_log.md)、[5行流水线映射表](week08/rag_mapping.md)、[读数笔记](week08/read_notes.md)、[反思](week08/reflect.md)、[互评记录](week08/peer_review.md) |
-| W9 | 智能体原理 · 工具调用 | [周入口 README](week09_工具调用/README.md)、[tool_agent.py](week09_工具调用/tool_agent.py)（4 工具）、[3条调用轨迹记录](week09_工具调用/call_log.md)、[原始轨迹JSON](week09_工具调用/evidence/trace_run_20261116.json)、[作业1 失败案例会诊](week09_工具调用/作业1_失败案例会诊.md)、[作业2 第4个工具](week09_工具调用/作业2_第4个工具_课文难度评估.md)、[作业3 W10预习](week09_工具调用/作业3_W10预习_三句辨析.md)、[作业4 smolagents加分项](week09_工具调用/作业4_smolagents加分项.md) |
+| W9 | 智能体原理 · 工具调用 | [周入口 README](week09_工具调用/README.md)、[tool_agent.py](week09_工具调用/tool_agent.py)（5 个工具，含课程检索）、[3条调用轨迹记录](week09_工具调用/call_log.md)、[原始轨迹JSON](week09_工具调用/evidence/trace_run_20261116.json)、[作业1 失败案例会诊](week09_工具调用/作业1_失败案例会诊.md)、[作业2 第4个工具](week09_工具调用/作业2_第4个工具_课文难度评估.md)、[作业3 W10预习](week09_工具调用/作业3_W10预习_三句辨析.md)、[作业4 smolagents加分项](week09_工具调用/作业4_smolagents加分项.md) |
 | W10 | MCP 与会话协议 | [周入口](week10_MCP/README.md) |
 | W11 | 智能体架构与安全 | [本周入口](week11_智能体/README.md)、[注入实验记录](week11_智能体/注入实验记录.md)、[M1 定稿](week11_智能体/M1_会话协议定稿.md)、[一页备课单](week11_智能体/一页备课单.md) |
 | W12 | 低代码编排与阶段项目二 | [周入口](week12_低代码/README.md)、[代码版智能体](week12_低代码/subject_tutor.py)、[选型反思](week12_低代码/选型反思.md)、[情绪标签映射](week12_低代码/情绪标签映射.md) |
 | W13 | 学科小游戏与形象落地 | [周入口](week13_小游戏/README.md)、[可玩定稿](week13_小游戏/subject_game.html)、[走读笔记](week13_小游戏/走读笔记_54行源码.md)、[手工修改说明](week13_小游戏/手工修改说明.md)、[三轮迭代](week13_小游戏/迭代记录_三轮.md)、[M2 边界](week13_小游戏/M2_形象驱动服务边界.md)、[W14预习](week13_小游戏/W14预习.md)、[开源改造](week13_小游戏/开源改造/README.md) |
-| W14 | 看图说周末 · Capstone v2.0 | [运行入口](week14_多模态/README.md) · [实验记录](week14_多模态/multimodal_feature.md) · [语音验收](week14_多模态/M3.md) · [开源改造](week14_多模态/开源改造.md) · [贡献记录](week14_多模态/开源贡献记录.md) |
+| W14 | 看图说周末 · 口语模块 | [运行入口](week14_多模态/README.md) · [实验记录](week14_多模态/multimodal_feature.md) · [语音验收](week14_多模态/M3.md) · [开源改造](week14_多模态/开源改造.md) · [贡献记录](week14_多模态/开源贡献记录.md) |
 | W15–16 | 收官 | [部署源码](week15_部署/app.py) · [课堂验收](week16_收官/预习验收.md) · [期末报告](项目报告.md) |
 
 [逐项验收索引](作业验收索引.md) · [文件清单](submission_manifest.json) · [自查结果](验收结果.md)
@@ -136,7 +142,7 @@ W5 复现见 [本地部署说明](week05_本地部署/README.md)。日志与结�
 - [选型反思](week12_低代码/选型反思.md)：三维度打分 + 场景论证 + 平台停服/归档与迁移回应
 - [情绪标签映射](week12_低代码/情绪标签映射.md)：判定规则与「标签 → 表情」映射（W13 消费）
 - [W13 试玩记录](week12_低代码/W13试玩记录.md)：成语接龙试玩实录与源码判定逻辑
-- [开源贡献记录](week12_低代码/开源贡献记录.md)：C2 issue 成稿与本机复现脚本
+- [开源贡献记录](week12_低代码/开源贡献记录.md)：C2 本机复现与上游 Issue #3634
 
 ## 第十三周 学科小游戏与形象落地
 

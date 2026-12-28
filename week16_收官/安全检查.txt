@@ -22,3 +22,9 @@ $ git rev-parse --is-shallow-repository
 false
 $ git log --all --oneline -- .env :(glob)**/.env
 无输出。此检查限文件名，不能排除其他文件的硬编码密钥。
+
+2026-12-28　main 补充检查
+从当日交付移除 W12 无关全桌面截图，历史提交和原标签未改动。
+索引中的环境文件只有两个 .env.example 模板。新增文本未命中常见密钥格式或本机用户绝对路径。
+git diff --cached --check origin/main 通过。新投屏仅提交观看端截图，不保留临时链接。
+检查范围限本轮变更，无法据此排除历史二进制中的隐私信息。

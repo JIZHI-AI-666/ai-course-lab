@@ -9,7 +9,7 @@ const click=async t=>{await p.getByText(t,{exact:true}).first().click();await wa
 const shot=async t=>{await wait(700);await p.screenshot({path:ev+t+'.png',fullPage:true});console.log(t)}
 try{
 await p.goto('http://127.0.0.1:8501')
-await click('生成备课方案')
+await click('本地优先');await click('生成备课方案')
 await p.getByText('下载教案 Markdown').first().waitFor({timeout:90000})
 await shot('plan')
 const dl=p.waitForEvent('download')

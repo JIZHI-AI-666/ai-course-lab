@@ -222,6 +222,22 @@ def main():
     raw = json.loads((w14/'asr.json').read_text())
     reply = json.loads((w14/'cloud.json').read_text())
     check(raw['raw']==reply['raw'] and len(raw['cards'])==2 and bool(reply['feedback']), 'W14 转写和点评核对失败')
+    bonus = ROOT/'week15_部署/evidence/bonus'
+    clips = json.loads((bonus/'回听.json').read_text(encoding='utf-8'))
+    hits = [w for w in raw['words'] if w['word'] in ('在','教师')]
+    check(len(hits) == len(clips['results']) == 2 and clips['cards'].splitlines()==raw['cards'],
+          '回听证据缺失或与原始识别不符')
+    for word,play in zip(hits,clips['results']):
+        check(word['word'] in play['button'] and abs(play['start']-word['start']+.45)<.25
+              and abs(play['stop']-word['end']-.45)<.38, '回听偏离目标词 '+word['word'])
+    check((bonus/'定位回听.mp4').read_bytes()[4:8]==b'ftyp','组合演示文件格式错误')
+    check((bonus/'双端复测.png').read_bytes().startswith(b'\x89PNG'),'双端截图格式错误')
+    record = json.loads((ROOT/'week09_工具调用/evidence/retrieve_trace.json').read_text(encoding='utf-8'))
+    check(any(t.get('tool')=='retrieve' and '[S1]' in t.get('result','') for t in record['trace'])
+          and all(v in record['answer'] for v in ('3245','1000')), 'W9 检索轨迹不完整')
+    for relative in ('week05_本地部署/results/本机连接复验.json','week08/本地问答.json'):
+        result=json.loads((ROOT/relative).read_text(encoding='utf-8'))
+        check(bool(result['answer'].strip()),relative+' 缺本地回答')
     if errors:
         print('\n'.join('FAIL '+e for e in errors))
         print(f'{len(errors)} failures / {checks} checks')

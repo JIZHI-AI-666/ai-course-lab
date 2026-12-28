@@ -52,7 +52,7 @@ elif page=='备课设计':
     with left, st.container(border=True):
         st.subheader('备课设置')
         engines=['本地优先','离线示范']+([] if custom else ['云端优先'])
-        engine=st.radio('引擎',engines,index=engines.index(prefs.get('engine',engines[0])),horizontal=True,key='engine'+code+str(level))
+        engine=st.radio('引擎',engines,index=engines.index(prefs.get('engine','离线示范')),horizontal=True,key='engine'+code+str(level))
         terms=st.multiselect('本课重点词 · 可增减',options,default=prefs.get('terms',defaults[:6]),max_selections=6,
                              key=f'vocab{code}{level}')
         st.caption('候选含分词结果，未收录词不标级。清空后按词频推荐。')
@@ -174,6 +174,25 @@ else:
         with st.expander('模型点评与教师复核'):
             st.write(weekend['feedback'])
             st.info('保留按时间串联的结构。三个地点不同符合题意，无需按场所分类。')
+        with st.expander('易混词回听 · 离线可用'):
+            from lesson import review
+            import io, wave, json
+            saved=json.loads((W14/'evidence/asr.json').read_text(encoding='utf-8'))
+            st.caption('Vosk 示例转写与时间戳已存档。现场计算拼音，按词切出前后各 0.45 秒。')
+            st.text(saved['raw'])
+            with wave.open(str(W14/'data/student_speech.wav')) as src:
+                rate=src.getframerate()
+                hits=[w for w in saved['words'] if w['word'] in ('在','教师')]
+                for card,w in zip(review(saved['raw']),hits):
+                    st.write(card)
+                    start=max(0,int((w['start']-.45)*rate))
+                    src.setpos(start)
+                    out=io.BytesIO()
+                    with wave.open(out,'wb') as dst:
+                        dst.setparams(src.getparams())
+                        dst.writeframes(src.readframes(int((w['end']+.45)*rate)-start))
+                    st.audio(out.getvalue(),format='audio/wav')
+            st.caption('“在”和“再”需看先后关系。“教师”和“教室”请听声调，再看地点。保留原转写，交由教师判断。')
         st.markdown('**实时转写与打断**')
         st.write('启动本机语音页后，点击识别示例或开启麦克风。结束时关闭麦克风。')
         @st.cache_resource

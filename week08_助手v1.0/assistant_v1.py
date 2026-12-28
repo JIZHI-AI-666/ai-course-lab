@@ -16,7 +16,8 @@ import weekpath  # noqa: E402  让跨周 import 生效（llm 在 week06、rag_qa
 weekpath.load_env()
 
 from llm import LLM  # noqa: E402
-from rag_qa import retrieve, build_prompt  # noqa: E402
+from citation_check import check
+from rag_qa import build_prompt  # noqa: E402
 import rag_qa  # noqa: E402
 
 llm = LLM()
@@ -54,46 +55,49 @@ def _ensure_embed_model():
 
 
 def answer(question, use_rag=True, prefer="local"):
+    return _run(question, use_rag, prefer)[0]
+
+
+def _run(question, use_rag, prefer):
     """粘合层主接口。
 
-    use_rag=True  → 先 retrieve() 拿资料、build_prompt() 拼提示词，再生成（基于资料）
+    use_rag=True  → 先 retrieve_documents() 拿资料、build_prompt() 拼提示词，再生成（基于资料）
     use_rag=False → 不检索，直接问答（纯对话）
     prefer        → 原样透传给 W6 的 LLM.ask()："local" 本地优先、"api" 云端优先
     """
     if use_rag:
         _ensure_embed_model()
-        ctx = retrieve(question)
-        prompt = SYSTEM_HINT + "\n" + build_prompt(question, ctx)
+        docs = rag_qa.retrieve_documents(question)
+        ctx = rag_qa.format_context(docs)
+        prompt = build_prompt(question, ctx) + "\n" + SYSTEM_HINT
     else:
+        docs = []
         prompt = SYSTEM_HINT + "\n" + question
-    return llm.ask(prompt, prefer=prefer)
+    raw = llm.ask(prompt, prefer=prefer)
+    valid = [f'[S{i+1}]' for i in range(len(docs))]
+    note = check(raw, valid) if use_rag else ''
+    return raw + ('\n' + note if note else ''), docs, raw, note
 
 
 def answer_details(question, use_rag=True, prefer="local"):
     """在 answer() 之上记录实际引擎、耗时、检索依据，供演示记录留痕。
 
-    只记录，不改变模型回答内容；实际引擎以 W6 打印的 engine= 行为准，
+    原文单独保存，显示结果附引用提醒；实际引擎以 W6 打印的 engine= 行为准，
     因此「首选失败自动回退」也会被如实记下，而不是假装一直在用首选引擎。
     """
     started = time.perf_counter()
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        text = answer(question, use_rag=use_rag, prefer=prefer)
+        text, docs, raw, note = _run(question, use_rag, prefer)
     logs = buffer.getvalue()
     matched = re.findall(r"engine=(local|api)", logs)
     actual_engine = matched[-1] if matched else "unknown"
     engine = llm.local if actual_engine == "local" else llm.api if actual_engine == "api" else None
-    sources = []
-    if use_rag:
-        try:
-            sources = [
-                {"citation": "[S%d]" % i, "section": doc.metadata.get("section", ""),
-                 "chunk_id": doc.metadata.get("chunk_id", ""), "text": doc.page_content}
-                for i, doc in enumerate(rag_qa.retrieve_documents(question), 1)
-            ]
-        except Exception as error:  # 记录依据失败不影响主答案
-            sources = [{"citation": "", "section": "", "chunk_id": "",
-                        "text": "检索依据读取失败：%s" % error}]
+    sources = [
+        {"citation": "[S%d]" % i, "section": doc.metadata.get("section", ""),
+         "chunk_id": doc.metadata.get("chunk_id", ""), "text": doc.page_content}
+        for i, doc in enumerate(docs, 1)
+    ]
     return {
         "question": question,
         "mode": "RAG（基于资料）" if use_rag else "纯对话",
@@ -104,7 +108,7 @@ def answer_details(question, use_rag=True, prefer="local"):
         "model": engine.model if engine else None,
         "usage": engine.last_usage if engine else None,
         "elapsed_seconds": round(time.perf_counter() - started, 4),
-        "answer": text,
+        "answer": text, "raw_answer": raw, "citation_warning": note,
         "sources": sources,
         "log": logs,
     }

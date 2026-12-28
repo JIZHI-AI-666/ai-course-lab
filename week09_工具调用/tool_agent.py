@@ -139,8 +139,24 @@ def text_difficulty(source, target_level):
     return result
 
 
+def retrieve(question, k=2):
+    """按需复用 W7 的持久索引。仅允许固定课程语料，不接受文件名或服务地址。"""
+    if not isinstance(question, str) or not 1 <= len(question.strip()) <= 300:
+        raise ValueError("检索问句须为 1 至 300 字符")
+    if type(k) is not int or not 1 <= k <= 3:
+        raise ValueError("k 必须为 1 至 3 的整数")
+    try:
+        from rag_qa import retrieve as search
+    except ImportError:
+        raise RuntimeError("请安装 week07_RAG/requirements.txt 中的检索依赖") from None
+    try:
+        return search(question.strip(), k=k) or "未检索到课程依据"
+    except Exception:
+        raise RuntimeError("本地检索失败，请检查 Ollama、嵌入模型和索引目录权限") from None
+
+
 TOOLS = {"get_time": get_time, "calc": calc, "hsk_level": hsk_level,
-         "text_difficulty": text_difficulty}
+         "text_difficulty": text_difficulty, "retrieve": retrieve}
 
 # 回喂文案：骨架原文案是「工具返回：{结果}。请据此作答。」。
 # 作业 2 实测（1.5B 小模型，5 连跑复现）：工具返回较长（如 text_difficulty 的评估报告）时，
@@ -149,10 +165,12 @@ TOOLS = {"get_time": get_time, "calc": calc, "hsk_level": hsk_level,
 FEED_TEMPLATE = ("工具返回（这是全部工具结果，已经是最终数据）：\n%s\n"
                  "请直接依据以上结果用中文回答用户的问题，不要再输出任何调用 JSON。")
 
-SYS = ("你是国际中文助教。可用工具只有这 4 个：get_time（查当前时间，无参数）、"
+SYS = ("你是国际中文助教。可用工具只有这 5 个：get_time（查当前时间，无参数）、"
        "calc（四则运算，如 calc('35*24')）、hsk_level（查生词 HSK 等级，如 hsk_level('把')）、"
        "text_difficulty（课文难度评估：输入课文原文或课文文件名 + 目标等级数字，"
        "如 text_difficulty('愚公移山', 4)）。"
+       "retrieve（查询 GF 0025—2021 中文水平等级标准，参数为一个问句，例 retrieve('四级累计词汇量')）。"
+       "涉及等级标准量化指标时先用 retrieve，依据返回片段答复，保留来源编号。"
        '如需调用，只输出一行 JSON，格式：{"tool": "工具名", "args": [参数]}；'
        "一次只调用一个工具，绝不编造不存在的工具名；无需工具时直接回答。")
 

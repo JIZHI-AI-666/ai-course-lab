@@ -2,19 +2,21 @@
 import json, os, sys, wave, time, re
 from pathlib import Path
 from functools import lru_cache
-import vosk
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent/'week13_小游戏'/'开源改造'))
 import idiom_pinyin as py
-vosk.SetLogLevel(-1)
+
 
 
 @lru_cache
 def model():
+    import vosk
+    vosk.SetLogLevel(-1)
     return vosk.Model(os.getenv('VOSK_MODEL', str(HERE/'vosk-model-small-cn-0.22')))
 
 
 def recognize(pcm, rate):
+    import vosk
     net = model()
     start = time.monotonic()
     rec = vosk.KaldiRecognizer(net, rate)

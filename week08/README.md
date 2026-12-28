@@ -1,5 +1,7 @@
 # 第 8 周：开源对照与课后作业
 
+2026-12-28 增补。原交付走 C 路径。现在 [助手](../week08_助手v1.0/assistant_v1.py) 以同一批片段生成和核对引用，保留原答。运行 `python citation_check.py` 复验[七条旧回答](引用复验.txt)，再装 W7 依赖并准备 nomic-embed-text 与 qwen2.5:1.5b 后运行 `python verify_local.py` 查看[新问答](本地问答.json)。缺编号和越界编号给出提示，引用正确性仍需教师复核。
+
 本目录是第八周课后交付的入口。当堂交付的 v1.0 主线（`assistant_v1.py` + 四段式 README + requirements + tag v1.0 + Release）在 [../week08_助手v1.0/](../week08_助手v1.0/README.md)。
 
 ## 文件
