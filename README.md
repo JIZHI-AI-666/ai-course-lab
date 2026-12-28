@@ -2,7 +2,7 @@
 
 **刘静 · f25210111 · 407P1122**　[期末作品入口](f25210111_刘静_CapstoneV2.0/README.md) · [项目报告](项目报告.md) · [预习与六件盘点](week16_收官/预习验收.md) · [贡献记录](week16_收官/开源贡献记录.md)
 
-[视频实录 · 1 分 52 秒](https://raw.githubusercontent.com/JIZHI-AI-666/ai-course-lab/main/f25210111_刘静_CapstoneV2.0/demo.mp4) · [现场路演 PPT](f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx) · [下载完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/tags/v2.0.zip) · [Release v2.0](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0)
+[百度网盘观看教学实录](https://pan.baidu.com/s/1H6VFZ0WagDrKM6AKBkutHQ?pwd=9anu)（提取码 `9anu`） · [GitHub 备用下载 · 1 分 52 秒](https://raw.githubusercontent.com/JIZHI-AI-666/ai-course-lab/main/f25210111_刘静_CapstoneV2.0/demo.mp4) · [现场路演 PPT](f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx) · [下载完整源码](https://github.com/JIZHI-AI-666/ai-course-lab/archive/refs/tags/v2.0.zip) · [Release v2.0](https://github.com/JIZHI-AI-666/ai-course-lab/releases/tag/v2.0)
 
 视频采用合成旁白和模拟复述，记录本机离线模式的实际操作。00:12 导入《守株待兔》，00:44 进入复述，00:55 发现因果倒置，01:15 教师批注，01:35 查看两稿。若浏览器没有直接播放，请下载 MP4 打开。
 
