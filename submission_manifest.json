@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "default_branch": "main",
-  "scope": "W1–W16，Capstone 非路演版本，未发布最终标签",
+  "scope": "W1–W16，Capstone v2.0 期末交付",
   "note": "文件完整性与课堂口头验收分别确认；不承诺评分结果。",
   "required_files": [
     "README.md",
@@ -268,7 +268,11 @@
     "week15_部署/evidence/upgrade/新课示例.md",
     "week15_部署/reading.py",
     "week15_部署/test_reading.py",
-    "week15_部署/verify_upgrade.cjs"
+    "week15_部署/verify_upgrade.cjs",
+    "f25210111_刘静_CapstoneV2.0/demo.mp4",
+    "f25210111_刘静_CapstoneV2.0/华文智伴_现场路演.pptx",
+    "f25210111_刘静_CapstoneV2.0/守株待兔_复测记录.txt",
+    "f25210111_刘静_CapstoneV2.0/守株待兔_学生练习单.txt"
   ],
   "identical_copies": [
     [
